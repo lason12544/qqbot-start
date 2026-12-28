@@ -1,0 +1,1642 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>QQBot 控制台 · QQbotStart</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%88%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#06101c;
+  --bg-2:#0a1828;
+  --panel:rgba(16,31,50,.82);
+  --panel-2:rgba(20,39,62,.72);
+  --line:rgba(126,170,220,.16);
+  --line-2:rgba(126,170,220,.28);
+  --text:#e8f1ff;
+  --muted:#8ba6c6;
+  --dim:#5d7898;
+  --accent:#45e0c1;
+  --accent-2:#7aa7ff;
+  --violet:#b196ff;
+  --ok:#3edc97;
+  --warn:#f3b84b;
+  --err:#ff6c82;
+  --radius:18px;
+  --mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  font-family:"Segoe UI","Microsoft JhengHei UI","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+  font-size:14px;
+  line-height:1.6;
+  background:
+    radial-gradient(1100px 600px at 12% -10%, rgba(69,224,193,.13), transparent 60%),
+    radial-gradient(900px 500px at 95% 0%, rgba(122,167,255,.16), transparent 60%),
+    radial-gradient(700px 500px at 50% 100%, rgba(177,150,255,.08), transparent 65%),
+    var(--bg);
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 22px 60px}
+code,.mono{font-family:var(--mono)}
+
+/* ---------- top ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:6px 0 20px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{
+  width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:27px;
+  background:linear-gradient(150deg, rgba(69,224,193,.22), rgba(122,167,255,.2));
+  border:1px solid var(--line-2);box-shadow:0 10px 30px rgba(0,0,0,.3)
+}
+.brand h1{margin:0;font-size:25px;letter-spacing:.02em;line-height:1.2}
+.brand .sub{color:var(--muted);font-size:12.5px;margin-top:3px;letter-spacing:.04em}
+.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel-2);color:var(--muted);font-size:12.5px;white-space:nowrap
+}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);box-shadow:0 0 0 3px rgba(255,255,255,.03)}
+.pill.ok{color:#a9f7dc;border-color:rgba(62,220,151,.32)}
+.pill.ok .dot{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.pill.warn{color:#ffe1a1;border-color:rgba(243,184,75,.34)}
+.pill.warn .dot{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.pill.err{color:#ffb8c2;border-color:rgba(255,108,130,.32)}
+.pill.err .dot{background:var(--err);box-shadow:0 0 10px var(--err)}
+
+.offline-bar{
+  display:none;margin-bottom:16px;padding:11px 16px;border-radius:14px;
+  border:1px solid rgba(255,108,130,.35);background:rgba(255,108,130,.12);color:#ffc7cf;font-size:13.5px
+}
+.offline-bar.show{display:block}
+
+/* ---------- cards ---------- */
+.card{
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(180deg,var(--panel),var(--panel-2));
+  box-shadow:0 18px 50px rgba(0,0,0,.24);
+  padding:20px;
+  margin-bottom:18px;
+  backdrop-filter:blur(8px);
+}
+.card h2{margin:0;font-size:16.5px;letter-spacing:.01em}
+.card .desc{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:15px 18px}
+.toolbar .toolbar-note{color:var(--muted);font-size:12.5px;margin-left:4px}
+.toolbar .spacer{flex:1 1 12px}
+.toolbar-links{display:flex;gap:7px;flex-wrap:wrap}
+.toolbar-links a{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.02);color:var(--text);font-size:12.5px
+}
+.toolbar-links a:hover{border-color:var(--line-2);text-decoration:none;background:rgba(122,167,255,.08)}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--line-2);border-radius:11px;padding:8px 14px;
+  background:rgba(255,255,255,.045);color:var(--text);font-size:13px;cursor:pointer;
+  transition:background .15s,border-color .15s,transform .15s,opacity .15s;white-space:nowrap
+}
+.btn:hover:not(:disabled){background:rgba(255,255,255,.09);border-color:rgba(126,170,220,.45)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn.primary{
+  border-color:transparent;
+  background:linear-gradient(135deg,#35d9bb,#5c9dff);color:#03121c;font-weight:700;
+  box-shadow:0 8px 24px rgba(62,210,230,.18)
+}
+.btn.primary:hover:not(:disabled){background:linear-gradient(135deg,#45e8ca,#74b0ff)}
+.btn.danger{color:#ffb8c2;border-color:rgba(255,108,130,.34);background:rgba(255,108,130,.08)}
+.btn.danger:hover:not(:disabled){background:rgba(255,108,130,.16);border-color:rgba(255,108,130,.55)}
+.btn.small{padding:6px 11px;font-size:12.5px;border-radius:9px}
+.btn.ghost{background:transparent}
+.btn.busy{position:relative;color:transparent!important}
+.btn.busy::after{
+  content:"";position:absolute;width:14px;height:14px;border-radius:50%;
+  border:2px solid rgba(3,18,28,.28);border-top-color:#03121c;animation:spin .8s linear infinite
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- services ---------- */
+.service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.service{display:flex;flex-direction:column;gap:12px;margin-bottom:0;padding:19px}
+.svc-top{display:flex;align-items:center;gap:11px}
+.svc-icon{
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:0 0 auto;
+  border:1px solid var(--line);background:rgba(255,255,255,.04)
+}
+.svc-icon.sl{color:#a6c8ff;background:rgba(122,167,255,.9);background:linear-gradient(135deg,rgba(122,167,255,.22),rgba(177,150,255,.16))}
+.svc-icon.bridge{color:#8ff4e1;background:linear-gradient(135deg,rgba(69,224,193,.2),rgba(122,167,255,.14))}
+.svc-icon.dsh{color:#d9c8ff;background:linear-gradient(135deg,rgba(177,150,255,.22),rgba(122,167,255,.13))}
+.svc-title{min-width:0;flex:1}
+.svc-title h2{font-size:16px;line-height:1.25}
+.svc-title p{margin:2px 0 0;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+  padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;flex:0 0 auto
+}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--dim);display:inline-block}
+.badge[data-state="running"]{color:#adf8df;border-color:rgba(62,220,151,.34);background:rgba(62,220,151,.08)}
+.badge[data-state="running"] i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.badge[data-state="starting"]{color:#ffe2aa;border-color:rgba(243,184,75,.36);background:rgba(243,184,75,.08)}
+.badge[data-state="starting"] i{background:var(--warn);animation:pulse 1.1s ease-in-out infinite}
+.badge[data-state="error"]{color:#ffbac4;border-color:rgba(255,108,130,.4);background:rgba(255,108,130,.08)}
+.badge[data-state="error"] i{background:var(--err);box-shadow:0 0 8px var(--err)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:26px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:3px 9px;border-radius:8px;
+  border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--muted);white-space:nowrap
+}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dim);flex:0 0 auto}
+.chip.ok{color:#a8eed9;border-color:rgba(62,220,151,.24)}
+.chip.ok::before{background:var(--ok);box-shadow:0 0 7px rgba(62,220,151,.8)}
+.chip.warn{color:#ffe0a0;border-color:rgba(243,184,75,.28)}
+.chip.warn::before{background:var(--warn)}
+.chip.off{color:var(--dim)}
+.chip.plain::before{display:none}
+.svc-line{color:#c5d7ee;font-size:12.5px;min-height:20px}
+.svc-line.small{color:var(--muted);font-size:11.5px}
+.svc-line b{font-weight:600;color:var(--text)}
+.svc-err{
+  display:none;color:#ffbdc7;background:rgba(255,108,130,.09);border:1px solid rgba(255,108,130,.28);
+  border-radius:10px;padding:7px 10px;font-size:12px;word-break:break-word
+}
+.svc-err.show{display:block}
+.svc-warn{
+  display:none;color:#ffe1a8;background:rgba(243,184,75,.08);border:1px solid rgba(243,184,75,.26);
+  border-radius:10px;padding:7px 10px;font-size:12px;word-break:break-word
+}
+.svc-warn.show{display:block}
+.svc-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:2px}
+.svc-actions .btn{padding:6px 12px;font-size:12.5px;border-radius:9px}
+.svc-actions a.btn{margin-left:auto}
+
+/* ---------- model ---------- */
+.current-model{
+  font-family:var(--mono);font-size:12.5px;color:#c7f7ee;border:1px solid rgba(69,224,193,.24);
+  background:rgba(69,224,193,.07);border-radius:10px;padding:6px 11px;white-space:nowrap;max-width:100%;overflow:auto
+}
+.model-grid{display:grid;grid-template-columns:1.05fr 1.55fr .8fr auto;gap:12px;align-items:end}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+select,input[type="text"]{
+  width:100%;max-width:100%;min-width:0;
+  background:#0b1b2d;color:var(--text);border:1px solid var(--line-2);border-radius:10px;
+  padding:8px 10px;font-size:12.5px;outline:none
+}
+select:focus,input[type="text"]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(69,224,193,.12)}
+input[type="text"]::placeholder{color:var(--dim)}
+input[type="file"]{background:#0b1b2d;color:var(--muted);border:1px solid var(--line-2);border-radius:10px;padding:6px 8px;font-size:12px;max-width:230px}
+.model-notes{margin-top:13px;display:flex;flex-direction:column;gap:7px}
+.check{display:flex;align-items:flex-start;gap:8px;color:var(--muted);font-size:12.5px;cursor:pointer}
+.check input{margin-top:3px;accent-color:var(--accent)}
+.small{font-size:12px}
+.muted{color:var(--muted)}
+.warn-text{color:#ffe0a4}
+.ok-text{color:#9df0d5}
+.err-text{color:#ffb0bc}
+.model-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.linkbtn{background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+.linkbtn:hover{color:var(--text)}
+.linkbtn.hidden{display:none}
+.dirty-hint{display:none;color:#ffe0a4;font-size:12px}
+.dirty-hint.show{display:inline}
+
+/* ---------- embed ---------- */
+.embed-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.embed-actions a{font-size:12.5px;padding:6px 11px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.02);color:var(--text)}
+.embed-actions a:hover{text-decoration:none;border-color:var(--line-2)}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:11px}
+.tabs button{
+  border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:9px 9px 0 0;
+  padding:7px 14px;font-size:12.5px;cursor:pointer;border-bottom-color:transparent
+}
+.tabs button:hover{color:var(--text)}
+.tabs button.active{color:#bff8ee;background:rgba(69,224,193,.08);border-color:rgba(69,224,193,.3);border-bottom-color:transparent}
+.embed-wrap{
+  position:relative;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;
+  background:#0a1522;height:min(76vh,860px);min-height:520px
+}
+.embed-wrap iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+.embed-placeholder{
+  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  text-align:center;padding:24px;color:var(--muted);background:#0a1522;z-index:2
+}
+.embed-placeholder.show{display:flex}
+.embed-placeholder strong{color:var(--text);font-size:16px}
+.embed-foot{margin-top:9px;color:var(--dim);font-size:11.5px;word-break:break-all}
+
+/* ---------- logs ---------- */
+.log-tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.log-tabs button{
+  border:1px solid transparent;background:transparent;color:var(--muted);font-size:12px;padding:4px 10px;border-radius:8px;cursor:pointer
+}
+.log-tabs button:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.log-tabs button.active{color:#bff8ee;background:rgba(69,224,193,.09);border-color:rgba(69,224,193,.24)}
+.log-view{
+  margin:0;height:290px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#050c16;
+  padding:12px 14px;font-family:var(--mono);font-size:11.5px;line-height:1.62;color:#bdd1e9;
+  white-space:pre-wrap;word-break:break-word;tab-size:2
+}
+.log-meta{color:var(--dim);font-size:11.5px;margin-bottom:7px;word-break:break-all}
+
+/* ---------- plugins / mai-web tester ---------- */
+.plugin-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:14px}
+.plugin-item{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:rgba(255,255,255,.022);min-width:0}
+.plugin-item.maiweb{
+  grid-column:span 2;border-color:rgba(69,224,193,.3);
+  background:linear-gradient(150deg,rgba(69,224,193,.09),rgba(122,167,255,.055))
+}
+.plugin-item h3{margin:0 0 3px;font-size:13.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.plugin-item .badge{font-size:10.5px;padding:2px 8px}
+.plugin-meta{margin-top:5px;line-height:1.65}
+.plugin-cmd{margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tool-code{
+  font-family:var(--mono);font-size:11px;color:#bff8ee;background:rgba(69,224,193,.09);
+  border:1px solid rgba(69,224,193,.22);border-radius:7px;padding:2px 7px;display:inline-block
+}
+.mai-tester{border:1px dashed var(--line-2);border-radius:13px;padding:13px 14px 14px;background:rgba(5,12,22,.28)}
+.tester-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.tester-row{display:grid;grid-template-columns:120px minmax(170px,1.2fr) minmax(170px,1fr) auto;gap:9px;align-items:end;margin:9px 0 11px}
+.tester-opts{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:-2px 0 10px}
+.check-inline{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer}
+.check-inline input{accent-color:var(--accent)}
+.url-tester{border-top:1px solid var(--line);margin-top:14px;padding-top:13px}
+.url-row{grid-template-columns:minmax(0,1fr) auto}
+.media-sub{font-size:13px;margin:15px 0 8px;color:var(--text);letter-spacing:.02em}
+.media-groups{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.media-group{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:rgba(255,255,255,.02)}
+.media-group .gname{font-weight:600;min-width:190px}
+.media-group .gid{color:var(--dim);font-size:11px;font-weight:400}
+.media-group label{display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;color:var(--muted)}
+.media-group input{accent-color:var(--accent)}
+.media-save-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 4px}
+.mw-result{
+  margin:0;min-height:70px;max-height:310px;overflow:auto;border:1px solid var(--line);border-radius:11px;
+  background:#050c16;padding:11px 13px;font-family:var(--mono);font-size:11.5px;line-height:1.68;color:#c7daf0;
+  white-space:pre-wrap;word-break:break-word
+}
+.mw-result.err-text{color:#ffb0bc}
+footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line-height:1.9}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;right:20px;bottom:20px;z-index:99;max-width:min(460px,90vw);
+  display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none
+}
+.toast-item{
+  pointer-events:auto;padding:11px 15px;border-radius:12px;border:1px solid var(--line-2);
+  background:#102238;color:var(--text);font-size:12.5px;box-shadow:0 14px 40px rgba(0,0,0,.45);
+  opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s
+}
+.toast-item.show{opacity:1;transform:none}
+.toast-item.ok{border-color:rgba(62,220,151,.4)}
+.toast-item.warn{border-color:rgba(243,184,75,.42);color:#ffe4ae}
+.toast-item.err{border-color:rgba(255,108,130,.45);color:#ffc1cb}
+
+@media (max-width:1080px){
+  .service-grid{grid-template-columns:1fr}
+  .model-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:650px){
+  .wrap{padding:14px 12px 40px}
+  .brand h1{font-size:21px}
+  .model-grid{grid-template-columns:1fr}
+  .toolbar{gap:8px}
+  .embed-wrap{height:70vh;min-height:420px}
+  .plugin-item.maiweb{grid-column:span 1}
+  .tester-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🎈</div>
+      <div>
+        <h1>QQBot 控制台</h1>
+        <div class="sub">SnowLuma · qq-bridge · DSH Desktop · 一頁整合與模型 provider 切換</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="pill" id="accountPill" style="display:none"><span class="dot"></span><span id="accountPillText">QQ 綁定</span></div>
+      <div class="pill" id="connPill"><span class="dot"></span><span id="connText">連線中…</span></div>
+      <div class="pill" id="overallPill"><span class="dot"></span><span id="overallText">—</span></div>
+      <button class="btn small danger" id="btnShutdownConsole" title="停止 SnowLuma、qq-bridge 並關閉控制台網站伺服器（不會關 DSH）">⏻ 關閉控制台</button>
+    </div>
+  </header>
+
+  <div class="offline-bar" id="offlineBar">
+    ⚠ 控制台伺服器連不上（可能已停止）。雙擊 <code>Start-QQBot.cmd</code> 重新啟動，或看 <code>logs\dashboard.log</code>。
+  </div>
+  <div class="offline-bar" id="accountWarnBar"></div>
+
+  <section class="card toolbar">
+    <button class="btn primary" id="btnStartQQ">▶ 啟動 QQ 服務</button>
+    <button class="btn" id="btnRestartQQ">⟳ 重啟 QQ 服務</button>
+    <button class="btn danger" id="btnStopQQ">■ 停止 QQ 服務</button>
+    <span class="toolbar-note">守護中：SnowLuma / qq-bridge 掛了會自動拉回（退避重試）</span>
+    <span class="spacer"></span>
+    <div class="toolbar-links">
+      <a id="linkBridgeDirect" href="http://localhost:3100/" target="_blank" rel="noopener">bridge 原站 ↗</a>
+      <a id="linkSnowlumaDirect" href="http://localhost:5099/" target="_blank" rel="noopener">SnowLuma 原站 ↗</a>
+    </div>
+  </section>
+
+  <section class="service-grid">
+    <!-- SnowLuma -->
+    <article class="card service" data-svc="snowluma">
+      <div class="svc-top">
+        <div class="svc-icon sl" aria-hidden="true">❄</div>
+        <div class="svc-title">
+          <h2>SnowLuma</h2>
+          <p>OneBot v11 · QQ ↔ bridge</p>
+        </div>
+        <span class="badge" data-state="unknown" id="badge-snowluma"><i></i><span id="state-snowluma">—</span></span>
+      </div>
+      <div class="chips" id="chips-snowluma"></div>
+      <div class="svc-line" id="detail-snowluma">—</div>
+      <div class="svc-line small" id="meta-snowluma"></div>
+      <div class="svc-err" id="err-snowluma"></div>
+      <div class="svc-actions">
+        <button class="btn small" data-action="start" data-target="snowluma">啟動</button>
+        <button class="btn small" data-action="stop" data-target="snowluma">停止</button>
+        <button class="btn small" data-action="restart" data-target="snowluma">重啟</button>
+        <a class="btn small ghost" id="open-snowluma" href="http://localhost:5099/" target="_blank" rel="noopener">開啟 WebUI ↗</a>
+      </div>
+    </article>
+
+    <!-- qq-bridge -->
+    <article class="card service" data-svc="bridge">
+      <div class="svc-top">
+        <div class="svc-icon bridge" aria-hidden="true">⇄</div>
+        <div class="svc-title">
+          <h2>qq-bridge</h2>
+          <p>QQ 會話 ↔ DSH Agent</p>
+        </div>
+        <span class="badge" data-state="unknown" id="badge-bridge"><i></i><span id="state-bridge">—</span></span>
+      </div>
+      <div class="chips" id="chips-bridge"></div>
+      <div class="svc-line" id="detail-bridge">—</div>
+      <div class="svc-line small" id="meta-bridge"></div>
+      <div class="svc-warn" id="warn-bridge"></div>
+      <div class="svc-err" id="err-bridge"></div>
+      <div class="svc-actions">
+        <button class="btn small" data-action="start" data-target="bridge">啟動</button>
+        <button class="btn small" data-action="stop" data-target="bridge">停止</button>
+        <button class="btn small" data-action="restart" data-target="bridge">重啟</button>
+        <a class="btn small ghost" id="open-bridge" href="http://localhost:3100/" target="_blank" rel="noopener">開啟控制台 ↗</a>
+      </div>
+    </article>
+
+    <!-- DSH -->
+    <article class="card service" data-svc="dsh">
+      <div class="svc-top">
+        <div class="svc-icon dsh" aria-hidden="true">◈</div>
+        <div class="svc-title">
+          <h2>DSH Desktop</h2>
+          <p>DeepSeek Harness · 模型執行端</p>
+        </div>
+        <span class="badge" data-state="unknown" id="badge-dsh"><i></i><span id="state-dsh">—</span></span>
+      </div>
+      <div class="chips" id="chips-dsh"></div>
+      <div class="svc-line" id="detail-dsh">—</div>
+      <div class="svc-line small" id="meta-dsh"></div>
+      <div class="svc-err" id="err-dsh"></div>
+      <div class="svc-actions">
+        <button class="btn small" data-action="start" data-target="dsh">啟動</button>
+        <button class="btn small" data-action="stop" data-target="dsh">停止</button>
+        <button class="btn small" data-action="restart" data-target="dsh">重啟</button>
+      </div>
+    </article>
+  </section>
+
+  <section class="card" id="pluginsCard">
+    <div class="card-head">
+      <div>
+        <h2>插件 · MCP</h2>
+        <p class="desc">DSH 已載入的 MCP servers（<code>cordis.patch.yml</code>）。<b>mai-web</b> 就是你的 local_mai-web「网页与米游图鉴」移植版 — 繁體中文輸出、支援模糊／別名搜尋；也收錄了 <b>promilia.wiki</b>、<b>everness.info</b>、<b>sp.everness.info</b> 三個資料庫。</p>
+      </div>
+      <div class="pill" id="pluginSummary"><span class="dot"></span><span id="pluginSummaryText">讀取中…</span></div>
+    </div>
+    <div class="plugin-list" id="pluginList">
+      <div class="small muted">讀取插件狀態中…</div>
+    </div>
+    <div class="mai-tester">
+      <div class="tester-head">
+        <strong>試查遊戲資料庫 <span class="small muted">（直接呼叫 mai-web MCP 的 hoyo_database）</span></strong>
+        <span class="small muted">新玩法：異環「活動」、星原「武器 見習獵人短刀」、Silver Palace「裝備 君主即是國家」</span>
+      </div>
+      <div class="tester-row">
+        <select id="mwGame" aria-label="遊戲">
+          <optgroup label="米遊">
+            <option value="原神">原神</option>
+            <option value="崩鐵">崩鐵</option>
+            <option value="絕區零">絕區零</option>
+          </optgroup>
+          <optgroup label="新接入">
+            <option value="藍色星原">藍色星原：旅謠</option>
+            <option value="異環">異環（NTE）</option>
+            <option value="Silver Palace">Silver Palace（SP）</option>
+          </optgroup>
+        </select>
+        <input id="mwQuery" type="text" placeholder="詞條：芙寧娜 / 黃泉；新站：活動 / 武器 / 道具 / 弧盤 / 動機 + 名稱" autocomplete="off">
+        <input id="mwFocus" type="text" placeholder="可選：元素爆發 / 終結技 / 大招" autocomplete="off">
+        <button class="btn primary" id="mwQueryBtn">查詢</button>
+      </div>
+      <div class="tester-opts">
+        <label class="check-inline"><input type="checkbox" id="mwFull"> <span>完整模式（最多 12000 字；預設 6000）</span></label>
+        <span class="small muted">出現「已匹配：…→…」代表模糊命中；focus 留空會回完整概覽。</span>
+      </div>
+      <pre class="mw-result" id="mwResult">輸入詞條後按「查詢」。</pre>
+      <div class="url-tester">
+        <div class="tester-head">
+          <strong>貼上資料庫網址檢測 <span class="small muted">（promilia.wiki / everness.info / sp.everness.info）</span></strong>
+          <span class="small muted">例：https://promilia.wiki/hero/101003 ／ https://everness.info/zh-Hant/espers/1003</span>
+        </div>
+        <div class="tester-row url-row">
+          <input id="mwUrl" type="text" placeholder="貼上資料庫角色頁網址（https://...）" autocomplete="off">
+          <button class="btn" id="mwUrlBtn">檢測網址</button>
+        </div>
+        <pre class="mw-result" id="mwUrlResult">貼上新資料庫的網址，或 Nanoka／BWIKI 角色頁也可以（走同一個 mai-web lookup）。</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="botTestCard">
+    <div class="card-head">
+      <div>
+        <h2>測試 Bot</h2>
+        <p class="desc">用 DSH 開一個乾淨的臨時會話，直接向目前模型問一句，睇下模型／API 有冇正常回覆。測試唔經 QQ、唔會發任何群訊息，用完會自動歸檔；每次會用一次模型 call。<br>如果呢度成功但 QQ 嗰邊唔覆，多數係該 QQ 群的上下文或喚醒設定問題（<code>data_inspection_failed</code> 係 provider 的內容審查）。</p>
+      </div>
+      <div class="pill" id="botTestPill"><span class="dot"></span><span id="botTestPillText">未測試</span></div>
+    </div>
+    <div class="tester-row url-row">
+      <input id="botTestPrompt" type="text" value="請用繁體中文只回覆四個字：測試成功" autocomplete="off" aria-label="測試訊息">
+      <button class="btn primary" id="botTestBtn">測試 Bot</button>
+    </div>
+    <pre class="mw-result" id="botTestResult">按「測試 Bot」開始。</pre>
+    <div class="small muted" id="botTestRecent" style="margin-top:8px">最近 QQ 錯誤：讀取中…</div>
+  </section>
+
+  <section class="card" id="mediaCard">
+    <div class="card-head">
+      <div>
+        <h2>圖片 / Pixiv</h2>
+        <p class="desc">以圖搜圖（SauceNAO＋trace.moe）同 Pixiv 發圖。按群／按人勾選可以發邊個級別；R18 預設用 QQ 合併轉發。API key 同 Pixiv refresh token 只存本機檔案（<code>QQbridge\state\media-secrets.json</code>），唔會顯示返出嚟、唔會經過 AI 或 QQ。</p>
+      </div>
+      <div class="pill" id="mediaPill"><span class="dot"></span><span id="mediaPillText">讀取中…</span></div>
+    </div>
+
+    <h3 class="media-sub">按群白名單（R17＝不露點／一般向，R18＝成人向）</h3>
+    <div id="mediaGroups" class="media-groups"><div class="small muted">讀取中…</div></div>
+    <h3 class="media-sub">按人白名單（私聊；R17＝不露點／一般向，R18＝成人向）</h3>
+    <div id="mediaPrivates" class="media-groups"><div class="small muted">讀取中…</div></div>
+    <label class="check"><input type="checkbox" id="mediaR18Forward"> <span>R18 用 QQ <b>合併轉發</b>（群組用群轉發、私聊用私聊轉發；推薦；R17 仍然直接發）</span></label>
+    <div class="media-save-row"><button class="btn primary" id="mediaSavePolicy">儲存白名單設定</button><span class="small muted" id="mediaPolicyNote"></span></div>
+
+    <h3 class="media-sub">API Key（只存本機，唔會經 AI／QQ）</h3>
+    <div class="tester-row" style="grid-template-columns: 1fr 1fr;">
+      <input type="password" id="mediaSauceKey" placeholder="SauceNAO API Key（以圖搜圖用）" autocomplete="off">
+      <input type="password" id="mediaVisionKey" placeholder="Google Cloud Vision API Key（可選，全網搜圖）" autocomplete="off">
+    </div>
+    <div class="small muted" id="mediaKeyNote">讀取中…</div>
+    <div class="media-save-row">
+      <button class="btn" id="mediaSaveKeys">儲存 API Key</button>
+      <button class="btn linkbtn" id="mediaClearSauce">清除 SauceNAO key</button>
+      <button class="btn linkbtn" id="mediaClearVision">清除 Google Vision key</button>
+    </div>
+
+    <h3 class="media-sub">Pixiv 登入（喺你自己嘅瀏覽器登入，唔使畀密碼 AI）</h3>
+    <div id="pixivStatus" class="small muted">讀取中…</div>
+    <div class="media-save-row">
+      <button class="btn primary" id="pixivBrowserBtn">一鍵瀏覽器登入（推薦）</button>
+      <button class="btn" id="pixivStartBtn">手動 PKCE 登入</button>
+      <button class="btn" id="pixivVerifyBtn">驗證連線</button>
+      <span id="pixivLoginLink"></span>
+    </div>
+    <div id="pixivBrowserStatus" class="small muted" style="margin-top:6px">撳「一鍵瀏覽器登入」會開一個 Chrome 視窗，你喺嗰度登入 Pixiv 就得，授權碼會自動捉住，唔使手動 copy。</div>
+    <div id="pixivLoginBox" style="display:none">
+      <p class="small muted">① 撳「開始 Pixiv 登入」會開新分頁，你喺 Pixiv 官網自己登入（密碼／2FA 都只係喺瀏覽器，唔會經呢度）。<br>
+      ② 登入後網址會變 <code>pixiv://account/login?code=...</code>，複製成個網址貼落下面再撳「完成登入」。</p>
+      <div class="tester-row url-row">
+        <input type="text" id="pixivCode" placeholder="pixiv://account/login?code=... 或直接貼 code" autocomplete="off">
+        <button class="btn primary" id="pixivCompleteBtn">完成登入</button>
+      </div>
+    </div>
+    <pre class="mw-result" id="mediaResult" style="min-height:36px">—</pre>
+
+    <h3 class="media-sub">以圖搜圖測試（上傳圖片或貼 URL）</h3>
+    <div class="tester-row url-row" style="grid-template-columns:auto minmax(0,1fr) auto;">
+      <input type="file" id="mediaSearchFile" accept="image/*">
+      <input type="text" id="mediaSearchUrl" placeholder="或貼公開圖片網址（https://...）" autocomplete="off">
+      <button class="btn primary" id="mediaSearchBtn">以圖搜圖</button>
+    </div>
+    <pre class="mw-result" id="mediaSearchResult" style="min-height:44px">選擇圖片或貼網址，再撳「以圖搜圖」。（會同時查 SauceNAO、trace.moe，有 Google Vision key 就加全網）</pre>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>模型 / 計費 provider</h2>
+        <p class="desc">QQ 機器人實際用的是 <b>qq-bridge 的 config.json</b>。儲存後會備份、重啟 bridge，並向 DSH 驗證實際套用的值。DSH 全域預設是另一層，要勾選才會一起改。</p>
+      </div>
+      <div class="current-model" id="currentModel">—</div>
+    </div>
+
+    <div class="model-grid">
+      <div class="field">
+        <label for="provSelect">Provider（計費帳號）</label>
+        <select id="provSelect" disabled></select>
+      </div>
+      <div class="field">
+        <label for="modelSelect">Model</label>
+        <select id="modelSelect" disabled></select>
+      </div>
+      <div class="field">
+        <label for="effortSelect">思考強度 reasoningEffort</label>
+        <select id="effortSelect" disabled>
+          <option value="low">low</option>
+          <option value="high">high</option>
+          <option value="max">max</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn primary" id="saveModel" disabled>儲存並套用</button>
+      </div>
+    </div>
+
+    <div class="model-notes">
+      <label class="check">
+        <input type="checkbox" id="syncGlobal">
+        <span>同時同步 DSH 全域預設（<code>cordis.patch.yml</code> 的 <code>agent-default-model</code>；會影響 GUI 新會話，DSH 需重啟才生效）</span>
+      </label>
+      <div class="small" id="globalDefault">—</div>
+      <div class="small" id="modelError"></div>
+      <div class="small" id="applyNote"></div>
+      <div class="model-foot">
+        <span class="dirty-hint" id="dirtyHint">● 有未儲存的變更</span>
+        <button class="linkbtn hidden" id="resetModel">還原未儲存變更</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>整合檢視</h2>
+        <p class="desc">直接在同一頁看 qq-bridge 控制台與 SnowLuma WebUI。上游都有 <code>X-Frame-Options: DENY</code>，所以這裡走本機代理（3201 / 3202）只改框限制，功能與原站相同。</p>
+      </div>
+      <div class="embed-actions">
+        <button class="btn small" id="embedReload">↻ 重載</button>
+        <a id="embedOpen" href="#" target="_blank" rel="noopener">開新分頁 ↗</a>
+      </div>
+    </div>
+    <div class="tabs" id="embedTabs">
+      <button data-embed="bridge" class="active">qq-bridge 控制台</button>
+      <button data-embed="snowluma">SnowLuma WebUI</button>
+    </div>
+    <div class="embed-wrap">
+      <iframe id="embedFrame" title="嵌入檢視" src="about:blank" referrerpolicy="no-referrer"></iframe>
+      <div class="embed-placeholder" id="embedPlaceholder">
+        <strong>載入中…</strong><span>等服務上線後就會出現</span>
+      </div>
+    </div>
+    <div class="embed-foot" id="embedFoot"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>即時日誌</h2>
+        <p class="desc">看最後幾百行；SnowLuma 預設隱藏 DEBUG / UnknownElement 噪音。「bridge stdout」是控制台啟動 bridge 時捕捉的原始輸出。</p>
+      </div>
+      <div class="log-tabs" id="logTabs">
+        <button data-log="bridge" class="active">qq-bridge</button>
+        <button data-log="snowluma">SnowLuma</button>
+        <button data-log="dashboard">控制台</button>
+        <button data-log="bridge-stdout">bridge stdout</button>
+      </div>
+      <label class="check"><input type="checkbox" id="logAuto" checked> 自動更新</label>
+    </div>
+    <div class="log-meta" id="logMeta">—</div>
+    <pre class="log-view" id="logView">載入中…</pre>
+  </section>
+
+  <footer>
+    QQBot 控制台 v1.0.0 · 僅綁 127.0.0.1 · 設定檔在 <code>D:\QQbot\QQbotStart\settings.json</code><br>
+    要關閉成個控制台（會先停 SnowLuma／qq-bridge，再關控制台網站伺服器，不關 DSH）：按右上角「⏻ 關閉控制台」或執行 <code>Stop-QQBot.cmd</code> · 日誌在 <code>D:\QQbot\QQbotStart\logs\</code>
+  </footer>
+</div>
+<div id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const STATE_TEXT = { running: '運行中', starting: '啟動中', stopped: '已停止', error: '錯誤' };
+
+  const UI = {
+    status: null,
+    online: false,
+    actionPending: false,
+    modelDirty: false,
+    modelSig: '',
+    modelData: null,
+    modelSaving: false,
+    embedTab: 'bridge',
+    embedKey: '',
+    logTab: 'bridge',
+    logLoading: false,
+    lastLogText: '',
+  };
+
+  function fmtDuration(ms) {
+    const s = Math.max(0, Math.floor((ms || 0) / 1000));
+    if (s < 60) return s + ' 秒';
+    const m = Math.floor(s / 60);
+    if (m < 60) return m + ' 分 ' + (s % 60) + ' 秒';
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + ' 小時 ' + (m % 60) + ' 分';
+    return Math.floor(h / 24) + ' 天 ' + (h % 24) + ' 小時';
+  }
+
+  function fmtAgo(ms) {
+    if (ms === null || ms === undefined) return '—';
+    const s = Math.floor(Number(ms) / 1000);
+    if (s < 60) return s + ' 秒前';
+    if (s < 3600) return Math.floor(s / 60) + ' 分前';
+    return Math.floor(s / 3600) + ' 小時前';
+  }
+
+  function timeText(ts) {
+    try { return new Date(ts).toLocaleTimeString('zh-TW', { hour12: false }); } catch (e) { return ''; }
+  }
+
+  async function api(path, opts) {
+    const response = await fetch(path, opts || {});
+    let data = null;
+    try { data = await response.json(); } catch (e) {}
+    if (!response.ok || !data || data.ok === false) {
+      const message = (data && data.error) ? data.error : ('HTTP ' + response.status);
+      throw new Error(message);
+    }
+    return data;
+  }
+
+  function showToast(text, kind) {
+    const host = $('#toast');
+    const item = document.createElement('div');
+    item.className = 'toast-item ' + (kind || 'ok');
+    item.textContent = text;
+    host.appendChild(item);
+    requestAnimationFrame(() => item.classList.add('show'));
+    setTimeout(() => {
+      item.classList.remove('show');
+      setTimeout(() => { try { item.remove(); } catch (e) {} }, 300);
+    }, kind === 'err' ? 6500 : 4200);
+  }
+
+  /* ---------------- 連線 / 整體 ---------------- */
+  function setOnline(online) {
+    UI.online = online;
+    $('#offlineBar').classList.toggle('show', !online);
+    const pill = $('#connPill');
+    pill.className = 'pill ' + (online ? 'ok' : 'err');
+    $('#connText').textContent = online ? '控制台已連線' : '控制台離線';
+  }
+
+  function renderOverall(st) {
+    const pill = $('#overallPill');
+    const text = $('#overallText');
+    if (!st) return;
+    if (st.overall === 'ok') { pill.className = 'pill ok'; text.textContent = '全部正常'; }
+    else if (st.overall === 'warn') { pill.className = 'pill warn'; text.textContent = '橋接待連 DSH'; }
+    else if (st.overall === 'starting') { pill.className = 'pill warn'; text.textContent = '啟動中…'; }
+    else {
+      pill.className = 'pill err';
+      const missing = [];
+      if (st.services.snowluma.state !== 'running') missing.push('SnowLuma');
+      if (st.services.bridge.state !== 'running') missing.push('bridge');
+      text.textContent = missing.length ? ('離線：' + missing.join('、')) : '部分異常';
+    }
+  }
+
+  /* ---------------- 服務卡 ---------------- */
+  function setBadge(name, state) {
+    const badge = $('#badge-' + name);
+    badge.dataset.state = state;
+    $('#state-' + name).textContent = STATE_TEXT[state] || state || '—';
+  }
+
+  function setButtons(name, sv) {
+    const card = document.querySelector('.service[data-svc="' + name + '"]');
+    if (!card) return;
+    $$('button[data-action]', card).forEach((btn) => {
+      const action = btn.dataset.action;
+      let disabled = UI.actionPending;
+      if (action === 'start') disabled = disabled || sv.state === 'running' || sv.state === 'starting';
+      if (action === 'stop') disabled = disabled || sv.state === 'stopped';
+      if (action === 'restart') disabled = disabled || sv.state === 'stopped';
+      btn.disabled = disabled;
+      btn.classList.toggle('busy', UI.actionPending && !disabled);
+    });
+  }
+
+  function chip(text, cls, title) {
+    return '<span class="chip ' + (cls || '') + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + esc(text) + '</span>';
+  }
+
+  function renderServices(st) {
+    const s = st.services;
+    const now = st.time || Date.now();
+
+    // SnowLuma
+    const sl = s.snowluma;
+    setBadge('snowluma', sl.state);
+    $('#chips-snowluma').innerHTML = (sl.ports || []).map((p) => chip(p.label + ' ' + p.port, p.ok ? 'ok' : 'off', p.pid ? 'PID ' + p.pid : '')).join('');
+    const slDetail = sl.healthy
+      ? ('OneBot HTTP + WebSocket 已監聽' + (sl.pids && sl.pids.length ? ' · PID ' + sl.pids.join(', ') : ''))
+      : (sl.state === 'starting' ? '啟動中…（第一次開要等它連上 QQ）' : (sl.state === 'error' ? '起不來，看下面的錯誤或 SnowLuma 日誌' : '離線（OneBot 3000/3001、WebUI 5099）'));
+    $('#detail-snowluma').textContent = slDetail;
+    $('#meta-snowluma').textContent = sl.since ? ('已運行 ' + fmtDuration(now - sl.since) + ' · 重啟 ' + (sl.restarts || 0) + ' 次') : ('desired=' + (sl.desired ? '開' : '關'));
+    const slErr = $('#err-snowluma');
+    slErr.textContent = sl.lastError || '';
+    slErr.classList.toggle('show', !!sl.lastError);
+    setButtons('snowluma', sl);
+    $('#open-snowluma').href = sl.url || 'http://localhost:5099/';
+
+    // qq-bridge
+    const br = s.bridge || {};
+    const info = br.info || null;
+    setBadge('bridge', br.state);
+    let chips = '';
+    const bp = (br.ports || [])[0];
+    chips += chip('控制台 ' + (bp ? bp.port : 3100), br.healthy ? 'ok' : 'off', bp && bp.pid ? 'PID ' + bp.pid : '');
+    if (info) {
+      chips += chip('DSH ' + (info.dshReady ? '已連接' : '未連接'), info.dshReady ? 'ok' : 'warn');
+      if (info.mode) chips += chip('模式 ' + info.mode, 'plain', '');
+      if (info.role) chips += chip('角色 ' + info.role, 'plain', '');
+      if (info.snowluma) chips += chip(info.snowluma.connected ? 'SnowLuma 已連線' : 'SnowLuma 未連線', info.snowluma.connected ? 'ok' : 'warn');
+      if (info.allowGroups !== null) chips += chip('群 ' + info.allowGroups + ' · 私聊 ' + (info.allowPrivate === null ? '?' : info.allowPrivate), 'plain');
+    }
+    $('#chips-bridge').innerHTML = chips;
+
+    let brDetail = '';
+    if (!br.healthy) {
+      brDetail = br.state === 'starting' ? '啟動中…' : (br.state === 'error' ? '起不來，看下面的錯誤或 bridge 日誌' : '離線（控制台 3100）');
+    } else if (info) {
+      brDetail = '正在跑 · PID ' + ((br.pids || []).join(', ') || '—');
+      if (info.snowluma && info.snowluma.accountOnline === false) brDetail += ' · QQ 帳號離線';
+      if (info.socialV2Paused) brDetail += ' · 二代發送已暫停';
+    } else if (br.apiError) {
+      brDetail = '程序在聽 3100，但 /api/status 讀不到：' + br.apiError;
+    } else {
+      brDetail = '已上線（等狀態回報）';
+    }
+    $('#detail-bridge').textContent = brDetail;
+    $('#meta-bridge').textContent = br.since ? ('已運行 ' + fmtDuration(now - br.since) + ' · 重啟 ' + (br.restarts || 0) + ' 次') : ('desired=' + (br.desired ? '開' : '關'));
+
+    const warnBox = $('#warn-bridge');
+    let warnText = '';
+    if (info && info.snowluma) {
+      const sn = info.snowluma;
+      if (sn.degraded) warnText = 'SnowLuma 上游健康警示：' + (sn.hint || 'degraded=true');
+      else if (sn.silent) warnText = 'SnowLuma 已連上，但很久沒收到事件封包（' + fmtAgo(sn.lastPacketAgoMs) + '）。';
+    }
+    if (!warnText && br.apiError) warnText = '讀 bridge /api/status 失敗：' + br.apiError;
+    warnBox.textContent = warnText;
+    warnBox.classList.toggle('show', !!warnText);
+
+    const brErr = $('#err-bridge');
+    brErr.textContent = br.lastError || '';
+    brErr.classList.toggle('show', !!br.lastError);
+    setButtons('bridge', br);
+    $('#open-bridge').href = br.urlWithToken || br.url || 'http://localhost:3100/';
+
+    // DSH
+    const dsh = s.dsh;
+    setBadge('dsh', dsh.state);
+    const dshPids = dsh.pids || [];
+    $('#chips-dsh').innerHTML = dshPids.length
+      ? (chip('PID ' + dshPids[0], 'ok', '所有 PID: ' + dshPids.join(', ')) + (dshPids.length > 1 ? chip('+' + (dshPids.length - 1) + ' 個程序', 'plain') : ''))
+      : chip('沒有程序', 'off');
+    $('#detail-dsh').textContent = dsh.healthy
+      ? ('DeepSeek Harness 正在執行' + (dsh.state === 'running' && dsh.since ? ' · 已觀測 ' + fmtDuration(now - dsh.since) : ''))
+      : (dsh.state === 'starting' ? '啟動中…' : '未執行（QQ 回覆需要它）');
+    $('#meta-dsh').textContent = dsh.healthy ? ('程式：' + (dsh.exe || '')) : ('desired=' + (dsh.desired ? '開' : '關') + '（選填，不啟動 bridge 也能跑）');
+    const dshErr = $('#err-dsh');
+    dshErr.textContent = dsh.lastError || '';
+    dshErr.classList.toggle('show', !!dsh.lastError);
+    setButtons('dsh', dsh);
+  }
+
+  /* ---------------- 模型表單 ---------------- */
+  function updateDirtyUI() {
+    const saveBtn = $('#saveModel');
+    saveBtn.disabled = !UI.modelDirty || UI.modelSaving;
+    saveBtn.textContent = UI.modelSaving ? '儲存並重啟中…' : '儲存並套用';
+    $('#dirtyHint').classList.toggle('show', UI.modelDirty && !UI.modelSaving);
+    $('#resetModel').classList.toggle('hidden', !UI.modelDirty || UI.modelSaving);
+  }
+
+  function fillModelOptions(providerId, preferredId) {
+    const modelSel = $('#modelSelect');
+    const data = UI.modelData;
+    if (!data) return;
+    const p = (data.providers || []).find((x) => x.id === providerId);
+    if (!p) { modelSel.innerHTML = ''; return; }
+    modelSel.innerHTML = (p.models || []).map((m) => {
+      const label = m.name && m.name !== m.id ? (m.name + ' — ' + m.id) : m.id;
+      return '<option value="' + esc(m.id) + '">' + esc(label) + '</option>';
+    }).join('');
+    if (preferredId && (p.models || []).some((m) => m.id === preferredId)) modelSel.value = preferredId;
+    else if (preferredId) {
+      const off = document.createElement('option');
+      off.value = preferredId; off.textContent = preferredId + '（不在目前清單）';
+      modelSel.appendChild(off); modelSel.value = preferredId;
+    }
+  }
+
+  function syncModelFormFromServer(model) {
+    const data = model;
+    UI.modelData = data;
+    const provSel = $('#provSelect');
+    const modelSel = $('#modelSelect');
+    const effSel = $('#effortSelect');
+
+    const providers = data.providers || [];
+    provSel.innerHTML = providers.map((p) => '<option value="' + esc(p.id) + '">' + esc(p.name && p.name !== p.id ? (p.name + ' (' + p.id + ')') : p.id) + ' · ' + ((p.models || []).length) + ' 個模型</option>').join('');
+    const wantedProvider = data.bridge.provider || (providers[0] ? providers[0].id : '');
+    if (providers.some((p) => p.id === wantedProvider)) provSel.value = wantedProvider;
+    else if (providers[0]) provSel.value = providers[0].id;
+
+    fillModelOptions(provSel.value, data.bridge.model);
+    if (modelSel.options.length === 0) modelSel.disabled = true; else modelSel.disabled = false;
+
+    const effs = data.efforts || ['low', 'high', 'max'];
+    effSel.innerHTML = effs.map((e) => '<option value="' + esc(e) + '">' + esc(e) + '</option>').join('');
+    effSel.value = effs.includes(data.bridge.reasoningEffort) ? data.bridge.reasoningEffort : 'max';
+
+    provSel.disabled = false;
+    effSel.disabled = false;
+    $('#syncGlobal').checked = false;
+    UI.modelDirty = false;
+  }
+
+  function renderModel(model, lastApply) {
+    if (!model) return;
+    const sig = JSON.stringify({ p: model.providers, b: model.bridge, g: model.global });
+    if (!UI.modelDirty && !UI.modelSaving && sig !== UI.modelSig) {
+      UI.modelSig = sig;
+      syncModelFormFromServer(model);
+    } else if (!UI.modelData) {
+      UI.modelData = model;
+    }
+
+    $('#currentModel').textContent = 'QQ 目前設定：' + (model.bridge.provider || '?') + ' / ' + (model.bridge.model || '?') + ' · ' + (model.bridge.reasoningEffort || '—');
+    if (model.global) {
+      $('#globalDefault').textContent = 'DSH 全域預設：' + model.global.provider + ' / ' + model.global.model + (model.global.reasoningEffort ? ' · ' + model.global.reasoningEffort : '');
+    } else {
+      $('#globalDefault').textContent = 'DSH 全域預設：讀不到 cordis.patch.yml 的 agent-default-model';
+    }
+    const errEl = $('#modelError');
+    errEl.textContent = model.error ? ('⚠ 讀取 DSH 設定失敗：' + model.error) : '';
+    errEl.className = 'small ' + (model.error ? 'err-text' : '');
+
+    const applyEl = $('#applyNote');
+    if (lastApply) {
+      const when = timeText(lastApply.at);
+      if (lastApply.warning) {
+        applyEl.className = 'small warn-text';
+        applyEl.textContent = '上次儲存（' + when + '）：' + lastApply.warning;
+      } else if (lastApply.applied) {
+        applyEl.className = 'small ok-text';
+        applyEl.textContent = '上次儲存（' + when + '）：' + lastApply.provider + ' / ' + lastApply.model + ' · ' + lastApply.reasoningEffort + ' ✓ 已向 bridge / DSH 驗證' + (lastApply.globalUpdated ? ' · 已同步全域預設' : '');
+      } else {
+        applyEl.className = 'small muted';
+        applyEl.textContent = '上次儲存（' + when + '）：已寫入設定（bridge 未在執行）';
+      }
+    } else {
+      applyEl.textContent = '';
+    }
+    updateDirtyUI();
+  }
+
+  function markModelDirty() {
+    UI.modelDirty = true;
+    updateDirtyUI();
+  }
+
+  $('#provSelect').addEventListener('change', () => {
+    fillModelOptions($('#provSelect').value, null);
+    markModelDirty();
+  });
+  $('#modelSelect').addEventListener('change', markModelDirty);
+  $('#effortSelect').addEventListener('change', markModelDirty);
+  $('#syncGlobal').addEventListener('change', () => { if ($('#syncGlobal').checked) markModelDirty(); else updateDirtyUI(); });
+
+  $('#resetModel').addEventListener('click', () => {
+    UI.modelDirty = false;
+    UI.modelSig = '';
+    if (UI.status) renderModel(UI.status.model, UI.status.lastModelApply);
+  });
+
+  $('#saveModel').addEventListener('click', async () => {
+    if (UI.modelSaving || !UI.modelDirty) return;
+    const provider = $('#provSelect').value;
+    const model = $('#modelSelect').value;
+    const effort = $('#effortSelect').value;
+    const syncGlobal = $('#syncGlobal').checked;
+    if (!provider || !model) { showToast('請先選 provider 和 model', 'err'); return; }
+    UI.modelSaving = true;
+    updateDirtyUI();
+    try {
+      const result = await api('/api/model', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ provider, model, reasoningEffort: effort, syncGlobal })
+      });
+      UI.modelSaving = false;
+      UI.modelDirty = false;
+      UI.modelSig = '';
+      showToast(result.message || '已儲存', result.warning ? 'warn' : 'ok');
+      await refresh();
+    } catch (error) {
+      UI.modelSaving = false;
+      showToast('儲存失敗：' + error.message, 'err');
+    }
+    updateDirtyUI();
+    refreshButtonsFromStatus();
+  });
+
+  /* ---------------- 插件 / MCP ---------------- */
+  let pluginsInFlight = false;
+
+  function renderPlugins(data) {
+    const list = $('#pluginList');
+    if (!data || data.ok !== true) {
+      list.innerHTML = '<div class="small err-text">讀不到插件狀態</div>';
+      $('#pluginSummaryText').textContent = 'READ FAILED';
+      return;
+    }
+    const items = data.mcp || [];
+    list.innerHTML = items.map((p) => {
+      if (p.isMaiWeb) {
+        const tools = (p.tools || []).map((t) => '<span class="tool-code">' + esc(t) + '</span>').join(' ');
+        const feats = (p.features || []).map((f) => '<span class="chip ok plain">' + esc(f) + '</span>').join('');
+        const badge = p.running
+          ? '<span class="badge" data-state="running"><i></i>MCP 運行中</span>'
+          : '<span class="badge" data-state="starting"><i></i>' + (data.maiweb && data.maiweb.configured ? '已設定 · 未運行' : '未設定') + '</span>';
+        const guard = p.guardAllowed
+          ? '<span class="ok-text">QQ preset 工具白名單：已允許 mcp__mai-web__</span>'
+          : '<span class="warn-text">⚠ QQ preset 白名單未包含 mcp__mai-web__（角色會用不到）</span>';
+        return '<div class="plugin-item maiweb">'
+          + '<h3>' + esc(p.title || '網頁與米遊圖鑑') + ' ' + badge + '</h3>'
+          + '<div class="small muted">' + esc(p.description || '') + '</div>'
+          + '<div class="plugin-meta small">來源：local_mai-web.zip · manifest v' + esc(p.version || '?')
+          + ' · serverName <code>' + esc(p.serverName) + '</code>'
+          + (p.originalName ? ' · 原名「' + esc(p.originalName) + '」' : '') + '</div>'
+          + '<div class="chips" style="margin-top:8px">' + tools + '</div>'
+          + '<div class="chips" style="margin-top:6px">' + feats + '</div>'
+          + '<div class="small" style="margin-top:7px">' + guard + '</div>'
+          + '<div class="small muted" style="margin-top:4px">'
+          + (p.running ? 'Python MCP 進程 PID ' + (p.pids || []).join(', ') : '未見 python.exe 跑 server.py（DSH 重開一次可觸發）')
+          + ' · 說明：' + esc(p.docs || '') + '</div>'
+          + '</div>';
+      }
+      return '<div class="plugin-item">'
+        + '<h3>' + esc(p.serverName) + ' <span class="chip plain">MCP</span></h3>'
+        + '<div class="small muted">已註冊 · ' + esc(p.id) + '</div>'
+        + '<div class="small muted mono">mcp__' + esc(p.serverName) + '__*</div>'
+        + '</div>';
+    }).join('') || '<div class="small muted">cordis.patch.yml 沒有 mcp-* 條目</div>';
+
+    const mw = data.maiweb || {};
+    const sum = $('#pluginSummary');
+    sum.className = 'pill ' + (mw.running ? 'ok' : 'warn');
+    $('#pluginSummaryText').textContent = 'MCP ' + (data.count || 0) + ' 個 · mai-web ' + (mw.running ? '運行中' : '未運行');
+  }
+
+  async function loadPlugins() {
+    if (pluginsInFlight) return;
+    pluginsInFlight = true;
+    try {
+      const response = await fetch('/api/plugins', { cache: 'no-store' });
+      renderPlugins(await response.json());
+    } catch (error) {
+      $('#pluginSummaryText').textContent = '讀取失敗';
+    } finally {
+      pluginsInFlight = false;
+    }
+  }
+
+  let mwTesting = false;
+  async function runMaiWebTest() {
+    if (mwTesting) return;
+    const query = $('#mwQuery').value.trim();
+    if (!query) { showToast('請輸入要查的詞條', 'err'); return; }
+    const btn = $('#mwQueryBtn');
+    const out = $('#mwResult');
+    mwTesting = true;
+    btn.disabled = true;
+    btn.classList.add('busy');
+    out.classList.remove('err-text');
+    out.textContent = '查詢中…（MCP 可能要幾秒）';
+    try {
+      const response = await fetch('/api/mai-web/query', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          game: $('#mwGame').value,
+          query,
+          focus: $('#mwFocus').value.trim(),
+          limit: $('#mwFull').checked ? 12000 : 6000,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data || data.ok === false) throw new Error((data && data.error) || ('HTTP ' + response.status));
+      out.textContent = data.text || '（沒有內容）';
+      out.classList.toggle('err-text', data.success === false);
+    } catch (error) {
+      out.textContent = '查詢失敗：' + error.message;
+      out.classList.add('err-text');
+    } finally {
+      mwTesting = false;
+      btn.disabled = false;
+      btn.classList.remove('busy');
+    }
+  }
+
+  $('#mwQueryBtn').addEventListener('click', runMaiWebTest);
+  ['mwQuery', 'mwFocus'].forEach((id) => {
+    $('#' + id).addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') runMaiWebTest();
+    });
+  });
+
+  let mwUrlTesting = false;
+  async function runMaiWebUrlTest() {
+    if (mwUrlTesting) return;
+    let url = $('#mwUrl').value.trim();
+    if (!url) { showToast('請貼上資料庫網址', 'err'); return; }
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    const btn = $('#mwUrlBtn');
+    const out = $('#mwUrlResult');
+    mwUrlTesting = true;
+    btn.disabled = true;
+    btn.classList.add('busy');
+    out.classList.remove('err-text');
+    out.textContent = '正在檢測並讀取資料庫網址…';
+    try {
+      const response = await fetch('/api/mai-web/url', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ url, focus: $('#mwFocus').value.trim(), limit: $('#mwFull').checked ? 12000 : 6000 }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data || data.ok === false) throw new Error((data && data.error) || ('HTTP ' + response.status));
+      out.textContent = data.text || '（沒有內容）';
+      out.classList.toggle('err-text', data.success === false);
+      $('#mwUrl').value = url;
+    } catch (error) {
+      out.textContent = '檢測失敗：' + error.message;
+      out.classList.add('err-text');
+    } finally {
+      mwUrlTesting = false;
+      btn.disabled = false;
+      btn.classList.remove('busy');
+    }
+  }
+
+  $('#mwUrlBtn').addEventListener('click', runMaiWebUrlTest);
+  $('#mwUrl').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') runMaiWebUrlTest();
+  });
+
+  /* ---------------- 測試 Bot ---------------- */
+  let botTesting = false;
+  function renderBotStatus(status) {
+    const bits = [];
+    bits.push(status && status.recentError ? ('最近 QQ 錯誤：' + status.recentError) : '最近 QQ 錯誤：暫無');
+    if (status && status.wake951) {
+      const w = status.wake951;
+      bits.push('主群喚醒：' + (w.mode === 'active' ? '活躍' : '潛水')
+        + (w.anyMessage ? '（不用 @）' : '')
+        + (w.confirmedBy ? ' · ' + w.confirmedBy : ''));
+    }
+    $('#botTestRecent').textContent = bits.join(' ｜ ');
+  }
+  async function loadBotStatus() {
+    try {
+      const response = await fetch('/api/bot/status', { cache: 'no-store' });
+      if (response.ok) renderBotStatus(await response.json());
+    } catch {}
+  }
+  async function loadBotAccount() {
+    try {
+      const response = await fetch('/api/bot/account', { cache: 'no-store' });
+      if (!response.ok) return;
+      const data = await response.json();
+      const pill = $('#accountPill');
+      const text = $('#accountPillText');
+      const bar = $('#accountWarnBar');
+      if (data.ok && data.matches === true) {
+        pill.style.display = 'inline-flex';
+        pill.className = 'pill ok';
+        text.textContent = 'QQ ' + data.actual + (data.nickname ? '（' + data.nickname + '）' : '');
+        bar.classList.remove('show');
+        bar.innerHTML = '';
+      } else if (data.ok && data.matches === false) {
+        pill.style.display = 'inline-flex';
+        pill.className = 'pill warn';
+        text.textContent = '⚠ QQ 綁錯：' + (data.actual || '未知') + '（應為 ' + data.expected + '）';
+        bar.innerHTML = '⚠ 目前 SnowLuma 綁定的 QQ 係 <b>' + esc(data.actual || '未知') + '</b>'
+          + (data.nickname ? '（' + esc(data.nickname) + '）' : '')
+          + '，但預設應該係 <b>' + esc(data.expected) + '</b>（小愛）。請去 SnowLuma WebUI 切換登入帳號，或者檢查 onebot 設定。';
+        bar.classList.add('show');
+      } else {
+        pill.style.display = 'none';
+        bar.classList.remove('show');
+      }
+    } catch {}
+  }
+  async function runBotTest() {
+    if (botTesting) return;
+    botTesting = true;
+    const btn = $('#botTestBtn');
+    const out = $('#botTestResult');
+    const pill = $('#botTestPill');
+    const pillText = $('#botTestPillText');
+    btn.disabled = true;
+    btn.classList.add('busy');
+    pill.className = 'pill warn';
+    pillText.textContent = '測試中…';
+    out.classList.remove('err-text');
+    out.textContent = '已建立臨時會話，等待模型回覆…（最多 60 秒）';
+    try {
+      const response = await fetch('/api/bot/test', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ prompt: $('#botTestPrompt').value.trim() || undefined }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data || data.ok === false) throw new Error((data && data.error) || ('HTTP ' + response.status));
+      const modelText = data.model && data.model.provider ? (data.model.provider + '/' + data.model.model) : '—';
+      if (data.success) {
+        pill.className = 'pill ok';
+        pillText.textContent = '模型正常';
+        out.classList.remove('err-text');
+        out.textContent = '✅ 模型回覆：' + (data.reply || '（空）') + '\n\n模型：' + modelText + ' · ' + data.elapsedMs + ' ms';
+      } else {
+        pill.className = 'pill err';
+        pillText.textContent = '測試失敗';
+        out.classList.add('err-text');
+        out.textContent = '❌ 測試失敗（' + data.elapsedMs + ' ms）\n' + (data.error || '未知錯誤') + '\n\n模型：' + modelText;
+      }
+      await loadBotStatus();
+    } catch (error) {
+      pill.className = 'pill err';
+      pillText.textContent = '測試失敗';
+      out.classList.add('err-text');
+      out.textContent = '測試失敗：' + error.message;
+    } finally {
+      botTesting = false;
+      btn.disabled = false;
+      btn.classList.remove('busy');
+    }
+  }
+  $('#botTestBtn').addEventListener('click', runBotTest);
+  $('#botTestPrompt').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') runBotTest();
+  });
+  loadBotStatus();
+  setInterval(loadBotStatus, 10000);
+  loadBotAccount();
+  setInterval(loadBotAccount, 5000);
+
+  /* ---------------- 圖片 / Pixiv ---------------- */
+  function mediaMsg(text, kind) {
+    const el = $('#mediaResult');
+    el.textContent = text;
+    el.classList.toggle('err-text', kind === 'err');
+  }
+  async function mediaApi(path, body) {
+    const opts = body === undefined
+      ? { cache: 'no-store' }
+      : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) };
+    const response = await fetch(path, opts);
+    let data = null;
+    try { data = await response.json(); } catch {}
+    if (!response.ok || !data || data.ok === false) throw new Error((data && data.error) || ('HTTP ' + response.status));
+    return data;
+  }
+  function renderMediaConfig(cfg) {
+    const groups = cfg.groups || [];
+    const privates = cfg.privates || [];
+    $('#mediaGroups').innerHTML = groups.length ? groups.map((g) => {
+      const label = g.name ? esc(g.name) : ('群 ' + g.id);
+      return '<div class="media-group"><span class="gname">' + label + ' <span class="gid">' + esc(g.id) + '</span></span>'
+        + '<label><input type="checkbox" data-media-group="' + esc(g.id) + '" data-rating="r17"' + (g.r17 ? ' checked' : '') + '> R17（不露點）</label>'
+        + '<label><input type="checkbox" data-media-group="' + esc(g.id) + '" data-rating="r18"' + (g.r18 ? ' checked' : '') + '> R18（成人向）</label></div>';
+    }).join('') : '<div class="small muted">Allowlist 沒有群組</div>';
+    $('#mediaPrivates').innerHTML = privates.length ? privates.map((p) => {
+      const label = p.name ? esc(p.name) : ('QQ ' + p.id);
+      return '<div class="media-group"><span class="gname">' + label + ' <span class="gid">' + esc(p.id) + '</span></span>'
+        + '<label><input type="checkbox" data-media-private="' + esc(p.id) + '" data-rating="r17"' + (p.r17 ? ' checked' : '') + '> R17（不露點）</label>'
+        + '<label><input type="checkbox" data-media-private="' + esc(p.id) + '" data-rating="r18"' + (p.r18 ? ' checked' : '') + '> R18（成人向）</label></div>';
+    }).join('') : '<div class="small muted">Allowlist 沒有私聊對象</div>';
+    $('#mediaR18Forward').checked = cfg.r18Forward !== false;
+    $('#mediaSauceKey').placeholder = cfg.hasSauce ? ('SauceNAO key 已設定 ' + cfg.maskedSauce + '（輸入新 key 可覆蓋）') : 'SauceNAO API Key（未設定）';
+    $('#mediaVisionKey').placeholder = cfg.hasVision ? ('Google Vision key 已設定 ' + cfg.maskedVision + '（輸入新 key 可覆蓋）') : 'Google Cloud Vision API Key（可選，未設定）';
+    $('#mediaKeyNote').textContent = 'SauceNAO：' + (cfg.hasSauce ? '已設定' : '未設定')
+      + '　｜　Google Vision：' + (cfg.hasVision ? '已設定（全網搜圖）' : '未設定（只用 SauceNAO＋trace.moe）')
+      + (cfg.imageToolsReady ? '' : '　⚠ image-tools 未安裝齊全');
+    const px = cfg.pixiv || {};
+    $('#pixivStatus').textContent = px.loggedIn
+      ? ('Pixiv 已登入：' + (px.loggedInLabel || '已登入') + (px.updatedAt ? '（' + new Date(px.updatedAt * 1000).toLocaleString() + '）' : ''))
+      : 'Pixiv 未登入 — 撳「開始 Pixiv 登入」。';
+    const activeGroups = groups.filter((g) => g.r17 || g.r18).length;
+    const activePrivates = privates.filter((p) => p.r17 || p.r18).length;
+    $('#mediaPillText').textContent = 'Pixiv ' + (px.loggedIn ? '已登入' : '未登入') + ' · ' + activeGroups + '/' + groups.length + ' 群、' + activePrivates + '/' + privates.length + ' 人開啟';
+    $('#mediaPill').className = 'pill ' + (px.loggedIn ? 'ok' : 'warn');
+  }
+  async function loadMediaConfig() {
+    try { renderMediaConfig(await mediaApi('/api/media/config')); }
+    catch (e) { $('#mediaPillText').textContent = '讀取失敗'; mediaMsg('讀取設定失敗：' + e.message, 'err'); }
+  }
+  $('#mediaSavePolicy').addEventListener('click', async () => {
+    const groups = {};
+    $$('#mediaGroups input[data-media-group]').forEach((cb) => {
+      const id = cb.dataset.mediaGroup;
+      groups[id] = groups[id] || { r17: false, r18: false };
+      groups[id][cb.dataset.rating] = cb.checked;
+    });
+    const privates = {};
+    $$('#mediaPrivates input[data-media-private]').forEach((cb) => {
+      const id = cb.dataset.mediaPrivate;
+      privates[id] = privates[id] || { r17: false, r18: false };
+      privates[id][cb.dataset.rating] = cb.checked;
+    });
+    try {
+      const cfg = await mediaApi('/api/media/policy', { groups, privates, r18Forward: $('#mediaR18Forward').checked });
+      renderMediaConfig(cfg);
+      const active = [
+        ...cfg.groups.filter((g) => g.r17 || g.r18).map((g) => ({ ...g, kind: '群' })),
+        ...(cfg.privates || []).filter((p) => p.r17 || p.r18).map((p) => ({ ...p, kind: '人' })),
+      ];
+      mediaMsg('✅ 已儲存白名單：' + (active.map((g) => g.kind + ' ' + (g.name || g.id) + '=' + [g.r17 ? 'R17' : '', g.r18 ? 'R18' : ''].filter(Boolean).join('/')).join('、') || '（全部關閉）'), 'ok');
+    } catch (e) { mediaMsg('儲存白名單設定失敗：' + e.message, 'err'); }
+  });
+  async function saveMediaKeys(clear) {
+    const body = {};
+    if (clear === 'sauce') body.clearSauce = true;
+    else if (clear === 'vision') body.clearVision = true;
+    else {
+      const sk = $('#mediaSauceKey').value.trim();
+      const vk = $('#mediaVisionKey').value.trim();
+      if (sk) body.sauceNaoApiKey = sk;
+      if (vk) body.googleVisionApiKey = vk;
+      if (!sk && !vk) { mediaMsg('請先輸入 API key。', 'err'); return; }
+    }
+    try {
+      const cfg = await mediaApi('/api/media/secrets', body);
+      $('#mediaSauceKey').value = '';
+      $('#mediaVisionKey').value = '';
+      renderMediaConfig(cfg);
+      mediaMsg(clear === 'sauce' ? '已清除 SauceNAO key。' : clear === 'vision' ? '已清除 Google Vision key。' : '✅ API key 已儲存（只留喺本機）。', 'ok');
+    } catch (e) { mediaMsg('儲存 API key 失敗：' + e.message, 'err'); }
+  }
+  $('#mediaSaveKeys').addEventListener('click', () => saveMediaKeys(null));
+  $('#mediaClearSauce').addEventListener('click', () => saveMediaKeys('sauce'));
+  $('#mediaClearVision').addEventListener('click', () => saveMediaKeys('vision'));
+  $('#pixivStartBtn').addEventListener('click', async () => {
+    try {
+      const d = await mediaApi('/api/pixiv/login/start', {});
+      if (!d.loginUrl) throw new Error(d.error || '沒有 loginUrl');
+      $('#pixivLoginBox').style.display = 'block';
+      $('#pixivLoginLink').innerHTML = '<a href="' + esc(d.loginUrl) + '" target="_blank" rel="noopener">開啟 Pixiv 登入分頁 ↗</a>';
+      window.open(d.loginUrl, '_blank', 'noopener');
+      mediaMsg('① 喺新分頁登入 Pixiv。② 登入後網址會變 pixiv://account/login?code=...，複製成個網址貼落下面，再撳「完成登入」。', 'ok');
+    } catch (e) { mediaMsg('產生 Pixiv 登入連結失敗：' + e.message, 'err'); }
+  });
+  let pixivBrowserPolling = false;
+  async function pollPixivBrowser() {
+    if (pixivBrowserPolling) return;
+    pixivBrowserPolling = true;
+    const el = $('#pixivBrowserStatus');
+    const deadline = Date.now() + 600000;
+    while (Date.now() < deadline) {
+      try {
+        const d = await mediaApi('/api/pixiv/login/browser-status');
+        if (d.status === 'waiting') {
+          el.textContent = '⏳ 等待你喺 Chrome 視窗登入…（登入完會自動完成）';
+        } else if (d.status === 'done') {
+          el.textContent = '✅ Pixiv 登入成功：' + (d.result?.name || d.result?.userId || '');
+          if (d.result?.config) renderMediaConfig(d.result.config);
+          mediaMsg('✅ Pixiv 登入成功：' + (d.result?.name || d.result?.userId || ''), 'ok');
+          break;
+        } else if (d.status === 'error') {
+          el.textContent = '❌ ' + (d.result?.error || '登入失敗');
+          mediaMsg('Pixiv 登入失敗：' + (d.result?.error || '未知'), 'err');
+          break;
+        } else if (d.status === 'idle') {
+          el.textContent = '未開始';
+          break;
+        }
+      } catch {}
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    pixivBrowserPolling = false;
+  }
+  $('#pixivBrowserBtn').addEventListener('click', async () => {
+    try {
+      const d = await mediaApi('/api/pixiv/login/browser', {});
+      if (!d.ok) throw new Error(d.error || '未知');
+      $('#pixivBrowserStatus').textContent = '⏳ 已開啟 Chrome 視窗，請喺嗰度登入…';
+      mediaMsg('已開啟 Chrome 視窗。請喺嗰個視窗登入 Pixiv（密碼／2FA 只喺嗰度輸入）。登入完成會自動捉住授權碼。', 'ok');
+      pollPixivBrowser();
+    } catch (e) { mediaMsg('開啟登入視窗失敗：' + e.message, 'err'); }
+  });
+  $('#pixivCompleteBtn').addEventListener('click', async () => {
+    const codeOrUrl = $('#pixivCode').value.trim();
+    if (!codeOrUrl) { mediaMsg('請先貼上登入後嘅 pixiv:// 網址或 code。', 'err'); return; }
+    try {
+      const d = await mediaApi('/api/pixiv/login/complete', { codeOrUrl });
+      if (d.config) renderMediaConfig(d.config);
+      $('#pixivCode').value = '';
+      $('#pixivLoginBox').style.display = 'none';
+      $('#pixivLoginLink').innerHTML = '';
+      mediaMsg('✅ Pixiv 登入成功：' + (d.name || d.userId || ''), 'ok');
+    } catch (e) { mediaMsg('Pixiv 登入失敗：' + e.message, 'err'); }
+  });
+  $('#pixivVerifyBtn').addEventListener('click', async () => {
+    try {
+      const d = await mediaApi('/api/pixiv/verify', {});
+      mediaMsg('✅ Pixiv 連線正常：' + (d.name || d.userId || ''), 'ok');
+    } catch (e) { mediaMsg('Pixiv 驗證失敗：' + e.message, 'err'); }
+  });
+
+  // ── 以圖搜圖測試 ──
+  let mediaSearchFileB64 = '';
+  let mediaSearchFileMime = '';
+  let mediaSearchBusy = false;
+  $('#mediaSearchFile').addEventListener('change', () => {
+    const f = $('#mediaSearchFile').files[0];
+    mediaSearchFileB64 = ''; mediaSearchFileMime = '';
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const s = String(reader.result || '');
+      const i = s.indexOf(',');
+      mediaSearchFileB64 = i >= 0 ? s.slice(i + 1) : s;
+      mediaSearchFileMime = f.type || 'image/jpeg';
+      $('#mediaSearchUrl').value = '';
+      $('#mediaSearchResult').textContent = '已選擇：' + f.name + '（' + Math.round(f.size / 1024) + ' KB）—— 撳「以圖搜圖」開始。';
+    };
+    reader.readAsDataURL(f);
+  });
+  $('#mediaSearchBtn').addEventListener('click', async () => {
+    if (mediaSearchBusy) return;
+    const url = $('#mediaSearchUrl').value.trim();
+    const out = $('#mediaSearchResult');
+    let body;
+    if (url) body = { url };
+    else if (mediaSearchFileB64) body = { imageBase64: mediaSearchFileB64, mimeType: mediaSearchFileMime };
+    else { out.textContent = '請先揀一張圖，或者貼圖片網址。'; out.classList.add('err-text'); return; }
+    mediaSearchBusy = true;
+    $('#mediaSearchBtn').disabled = true;
+    $('#mediaSearchBtn').classList.add('busy');
+    out.classList.remove('err-text');
+    out.textContent = '以圖搜圖中…（可能幾秒）';
+    try {
+      const d = await mediaApi('/api/media/image-search', body);
+      out.textContent = d.text || '（沒有內容）';
+      out.classList.toggle('err-text', d.success === false);
+    } catch (e) {
+      out.textContent = '以圖搜圖失敗：' + e.message;
+      out.classList.add('err-text');
+    } finally {
+      mediaSearchBusy = false;
+      $('#mediaSearchBtn').disabled = false;
+      $('#mediaSearchBtn').classList.remove('busy');
+    }
+  });
+  loadMediaConfig();
+
+  /* ---------------- 嵌入檢視 ---------------- */
+  const EMBED = {
+    bridge: { stateKey: 'bridge', urlKey: 'bridgeProxyWithToken', name: 'qq-bridge 控制台', port: 3201 },
+    snowluma: { stateKey: 'snowluma', urlKey: 'snowlumaProxy', name: 'SnowLuma WebUI', port: 3202 },
+  };
+
+  function updateEmbed(st) {
+    const conf = EMBED[UI.embedTab];
+    if (!conf) return;
+    const sv = st.services[conf.stateKey];
+    const running = sv && sv.state === 'running';
+    const key = UI.embedTab + ':' + (running ? 'up' : 'down');
+    const frame = $('#embedFrame');
+    const ph = $('#embedPlaceholder');
+
+    if (key !== UI.embedKey) {
+      UI.embedKey = key;
+      if (running) {
+        frame.src = st.links[conf.urlKey] || st.links[conf.urlKey.replace('WithToken', '')] || 'about:blank';
+        ph.classList.remove('show');
+      } else {
+        frame.src = 'about:blank';
+        ph.innerHTML = '<strong>' + esc(conf.name) + ' 還沒啟動</strong><span>按上面的「啟動」或稍等自動守護拉起來</span>';
+        ph.classList.add('show');
+      }
+    }
+    const openUrl = UI.embedTab === 'bridge' ? (st.links.bridgeWithToken || st.links.bridge) : st.links.snowluma;
+    $('#embedOpen').href = openUrl || '#';
+    $('#embedFoot').textContent = '嵌入來源：http://localhost:' + conf.port + '/ → 上游 127.0.0.1:' + (UI.embedTab === 'bridge' ? st.services.bridge.ports[0].port : 5099) + ' · 直接連結：' + (openUrl || '—');
+  }
+
+  $$('#embedTabs button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      UI.embedTab = btn.dataset.embed;
+      UI.embedKey = '';
+      $$('#embedTabs button').forEach((b) => b.classList.toggle('active', b === btn));
+      if (UI.status) updateEmbed(UI.status);
+    });
+  });
+
+  $('#embedReload').addEventListener('click', () => {
+    UI.embedKey = '';
+    if (UI.status) updateEmbed(UI.status);
+  });
+
+  /* ---------------- 日誌 ---------------- */
+  async function loadLogs(force) {
+    if (UI.logLoading) return;
+    if (!force && !$('#logAuto').checked) return;
+    UI.logLoading = true;
+    try {
+      const response = await fetch('/api/logs?service=' + encodeURIComponent(UI.logTab) + '&lines=220', { cache: 'no-store' });
+      const data = await response.json();
+      if (!data || data.ok === false) throw new Error((data && data.error) || ('HTTP ' + response.status));
+      const pre = $('#logView');
+      const atBottom = (pre.scrollTop + pre.clientHeight) >= (pre.scrollHeight - 40);
+      const text = (data.lines && data.lines.length) ? data.lines.join('\n') : (data.note || '（目前沒有內容）');
+      if (text !== UI.lastLogText) {
+        UI.lastLogText = text;
+        pre.textContent = text;
+        if (atBottom || force) pre.scrollTop = pre.scrollHeight;
+      }
+      $('#logMeta').textContent = (data.file || '') + ' · ' + Number(data.totalBytes || 0).toLocaleString() + ' bytes' + (data.filtered ? ' · 已隱藏 DEBUG / UnknownElement 噪音' : '');
+    } catch (error) {
+      $('#logMeta').textContent = '讀日誌失敗：' + error.message;
+    } finally {
+      UI.logLoading = false;
+    }
+  }
+
+  $$('#logTabs button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      UI.logTab = btn.dataset.log;
+      UI.lastLogText = '';
+      $$('#logTabs button').forEach((b) => b.classList.toggle('active', b === btn));
+      loadLogs(true);
+    });
+  });
+  $('#logAuto').addEventListener('change', () => { if ($('#logAuto').checked) loadLogs(true); });
+
+  /* ---------------- 動作 ---------------- */
+  function refreshButtonsFromStatus() {
+    if (!UI.status) return;
+    const st = UI.status;
+    for (const name of ['snowluma', 'bridge', 'dsh']) setButtons(name, st.services[name]);
+    $('#btnStartQQ').disabled = UI.actionPending;
+    $('#btnRestartQQ').disabled = UI.actionPending;
+    $('#btnStopQQ').disabled = UI.actionPending;
+  }
+
+  async function runAction(action, target) {
+    if (UI.actionPending) return;
+    if (action === 'stop' && target === 'dsh') {
+      if (!window.confirm('確定要關閉 DSH Desktop？這會關掉目前的 GUI 視窗（QQ 服務不會受影響）。')) return;
+    }
+    if (action === 'stop' && (target === 'all' || target === 'qq')) {
+      if (!window.confirm('確定要停止 SnowLuma 與 qq-bridge？QQ 機器人會離線，直到再按啟動。')) return;
+    }
+    UI.actionPending = true;
+    refreshButtonsFromStatus();
+    try {
+      const result = await api('/api/action', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action, target })
+      });
+      showToast(result.message || '已完成', 'ok');
+    } catch (error) {
+      showToast('操作失敗：' + error.message, 'err');
+    } finally {
+      UI.actionPending = false;
+      await refresh();
+    }
+  }
+
+  $('#btnStartQQ').addEventListener('click', () => runAction('start', 'all'));
+  $('#btnRestartQQ').addEventListener('click', () => runAction('restart', 'all'));
+  $('#btnStopQQ').addEventListener('click', () => runAction('stop', 'all'));
+
+  let consoleShuttingDown = false;
+  async function shutdownConsole() {
+    if (consoleShuttingDown) return;
+    const ok = window.confirm(
+      '會先停止 SnowLuma 與 qq-bridge，然後關閉「QQBot 控制台」這個網站伺服器。\n' +
+      'DSH Desktop 不會被關掉。\n\n' +
+      '之後要再開控制台，請再執行 Start-QQBot.cmd 或 Start-QQBot-Silent.vbs。\n\n確定關閉？'
+    );
+    if (!ok) return;
+    consoleShuttingDown = true;
+    const btn = $('#btnShutdownConsole');
+    btn.disabled = true;
+    btn.textContent = '正在關閉…';
+    try {
+      const result = await api('/api/shutdown', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}'
+      });
+      showToast(result.message || '正在關閉控制台…', 'ok');
+      $('#offlineBar').innerHTML = '🛑 控制台伺服器已關閉，SnowLuma／qq-bridge 也已停止。可以關閉這個分頁；要再開請執行 <code>Start-QQBot.cmd</code> 或 <code>Start-QQBot-Silent.vbs</code>。';
+      setOnline(false);
+      $('#overallText').textContent = '控制台已關閉';
+      $('#overallPill').className = 'pill err';
+    } catch (error) {
+      consoleShuttingDown = false;
+      btn.disabled = false;
+      btn.textContent = '⏻ 關閉控制台';
+      showToast('關閉失敗：' + error.message, 'err');
+    }
+  }
+  $('#btnShutdownConsole').addEventListener('click', shutdownConsole);
+
+  $$('.service button[data-action]').forEach((btn) => {
+    btn.addEventListener('click', () => runAction(btn.dataset.action, btn.dataset.target));
+  });
+
+  /* ---------------- 主更新 ---------------- */
+  function render(st) {
+    UI.status = st;
+    renderOverall(st);
+    renderServices(st);
+    renderModel(st.model, st.lastModelApply || null);
+    updateEmbed(st);
+    const links = st.links || {};
+    $('#linkBridgeDirect').href = links.bridgeWithToken || links.bridge || 'http://localhost:3100/';
+    $('#linkSnowlumaDirect').href = links.snowluma || 'http://localhost:5099/';
+    refreshButtonsFromStatus();
+  }
+
+  async function refresh() {
+    try {
+      const response = await fetch('/api/status', { cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const st = await response.json();
+      if (!st || st.ok !== true) throw new Error('bad status payload');
+      if (!UI.online) setOnline(true);
+      render(st);
+    } catch (error) {
+      if (UI.online || UI.status === null) {
+        setOnline(false);
+      }
+      const pill = $('#overallPill');
+      pill.className = 'pill err';
+      $('#overallText').textContent = '控制台離線';
+    }
+  }
+
+  setInterval(refresh, 2000);
+  setInterval(() => { if ($('#logAuto').checked) loadLogs(false); }, 3500);
+  setInterval(loadPlugins, 5000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); loadLogs(false); loadPlugins(); } });
+
+  setOnline(false);
+  refresh();
+  loadLogs(true);
+  loadPlugins();
+})();
+</script>
+</body>
+</html>

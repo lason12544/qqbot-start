@@ -1,0 +1,13 @@
+{
+ "manifest_version":2,"id":"local.mai-web","version":"1.2.0",
+ "name":"网页与米游图鉴","description":"读取公开网页，查询原神、星穹铁道、绝区零的官方图鉴、BWIKI 和 Nanoka 深渊数据。",
+ "author":{"name":"local","url":"https://local.invalid/"},
+ "urls":{"repository":"https://local.invalid/mai-web"},"license":"MIT",
+ "host_application":{"min_version":"1.0.0","max_version":"1.99.99"},
+ "sdk":{"min_version":"2.0.0","max_version":"2.99.99"},
+ "dependencies":[{"type":"python_package","name":"aiohttp","version_spec":">=3.12.0"},{"type":"python_package","name":"beautifulsoup4","version_spec":">=4.12.0"}],
+ "capabilities":["send.text"],"i18n":{"default_locale":"zh-CN","supported_locales":["zh-CN"]}
+}
+
+
+

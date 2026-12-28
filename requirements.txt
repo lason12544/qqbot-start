@@ -1,0 +1,10 @@
+# Python dependencies for image-tools and mai-web-mcp
+aiohttp==3.14.5
+beautifulsoup4==4.15.0
+mcp==1.30.0
+opencc-python-reimplemented==0.1.7
+pillow==13.0.0
+pixivpy3==3.7.5
+rapidfuzz==4.0.1
+requests==2.34.2
+yarl==1.25.1

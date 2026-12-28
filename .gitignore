@@ -1,0 +1,45 @@
+# 本機設定／密鑰（絕對唔好 commit）
+settings.json
+*.local.json
+*.secret.json
+.env
+.env.*
+media-secrets.json
+**/media-secrets.json
+console-token
+**/console-token
+state/
+**/state/
+
+# 備份 / 日誌（可能含 token、QQ 訊息）
+backups/
+**/backups/
+logs/
+**/logs/
+*.log
+*.bak
+*.bak-*
+
+# 私人交接文件 / 截圖 / 匯出包
+交接*.md
+交接包*.zip
+評估報告*.md
+preview.png
+
+# Python / Node 依賴同快取
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+node_modules/
+**/node_modules/
+.pytest_cache/
+.mypy_cache/
+.npm-cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
