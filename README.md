@@ -9,7 +9,7 @@ This file contains both Traditional Chinese (formal written Chinese) and English
 
 ### 簡介
 
-QQbotStart 是一套 Windows 本機控制台，用於管理 **SnowLuma（OneBot v11）→ qq-bridge → DeepSeek Harness（DSH）** 的啟動、健康檢查、日誌與模型設定。此外，本專案提供以圖搜圖、Pixiv 發圖，以及米遊資料站查詢的 MCP 工具。
+QQbotStart 是一套 Windows 本機控制台，用於管理 **SnowLuma（OneBot v11）→ qq-bridge → DeepSeek Harness（DSH）** 的啟動、健康檢查、日誌與模型設定。此外，本專案提供以圖搜圖、Pixiv 發圖，以及米遊與《鳴潮》（Nanoka `ww.nanoka.cc`）資料站查詢的 MCP 工具。
 
 本專案只包含本機控制台與工具程式碼，不包含 SnowLuma、qq-bridge、DeepSeek Harness 等第三方軟體；這些軟體需要另行安裝及設定。
 
@@ -19,7 +19,7 @@ QQbotStart 是一套 Windows 本機控制台，用於管理 **SnowLuma（OneBot 
 server.mjs                 控制台、服務監控、本機反向代理與設定 API
 public/index.html          控制台網頁
 image-tools/               以圖搜圖（SauceNAO、trace.moe、可選 Google Vision）與 Pixiv 發圖
-mai-web-mcp/               公開網頁、米遊圖鑑與資料站查詢 MCP（包含 local_mai-web MIT plugin）
+mai-web-mcp/               公開網頁、米遊圖鑑、鳴潮 Nanoka 與其他資料站查詢 MCP（包含 local_mai-web MIT plugin）
 Start-QQBot*.cmd / .ps1    本機啟動腳本
 Stop-QQBot*.cmd / .ps1     停止腳本
 settings.example.json      設定範本（請複製為 settings.json 後修改）
@@ -94,6 +94,16 @@ requirements.txt           Python 套件
   - 發送時會在 QQ 訊息或合併轉發中附上作品標題、作者，以及 `https://www.pixiv.net/artworks/...` 連結。
 - 詳細設定、限制與 API 說明請見 [image-tools/README.md](image-tools/README.md)。
 
+### 按群／按人設定（人設與回覆頻率）
+
+控制台的「按群／按人設定」卡片可為每個允許的群組或私聊獨立設定：
+
+- **人設**：跟隨全域、不使用人設，或指定某個 `roles/<名稱>.md` 人格卡。
+- **回覆頻率**（群組）：活躍模式（每則訊息都喚醒）、潛水模式（按 @、名字、提問、拍一拍、觸發詞或普通訊息機率喚醒）、普通訊息機率與合批等待時間。私聊每則訊息都會喚醒，因此不提供這些選項。
+- **上限**：喚醒上限（每分鐘／每小時）與發送上限（每分鐘／每小時）。留空表示跟隨 `config.json` 的全域設定，`0` 表示不限制。
+
+這些設定由控制台專用 API 管理，AI 工具無法修改；人設與上限儲存在 `qq-bridge\state\conversation-overrides.json`，不會因重設二代狀態而被清除。詳細 API 與注意事項請見 [image-tools/README.md](image-tools/README.md) 及 qq-bridge 的 `/api/socialV2/conversation-settings` 端點。
+
 ### 私隱與安全
 
 - `settings.json`、`config.json`、`state/`、`logs/`、`backups/`、`media-secrets.json` 以及所有 token／cookie 都已列於 `.gitignore`。**請勿為了方便而使用 `git add -f` 將它們加入版本控制。**
@@ -113,7 +123,7 @@ requirements.txt           Python 套件
 
 ### Overview
 
-QQbotStart is a local Windows dashboard for managing a **SnowLuma (OneBot v11) → qq-bridge → DeepSeek Harness (DSH)** stack: service startup, health checks, logs, and model selection. It also includes MCP tools for reverse image search, Pixiv image delivery, and game database lookups.
+QQbotStart is a local Windows dashboard for managing a **SnowLuma (OneBot v11) → qq-bridge → DeepSeek Harness (DSH)** stack: service startup, health checks, logs, and model selection. It also includes MCP tools for reverse image search, Pixiv image delivery, and game database lookups (including Wuthering Waves via Nanoka `ww.nanoka.cc`).
 
 This repository contains only the local dashboard and tool source code. Third-party software such as SnowLuma, qq-bridge, and DeepSeek Harness is **not** included and must be installed and configured separately.
 
@@ -123,7 +133,7 @@ This repository contains only the local dashboard and tool source code. Third-pa
 server.mjs                 Dashboard, service supervisor, local reverse proxy, and settings API
 public/index.html          Dashboard web UI
 image-tools/               Reverse image search (SauceNAO, trace.moe, optional Google Vision) and Pixiv delivery
-mai-web-mcp/               MCP tools for public web pages, game databases, and reference sites (includes local_mai-web MIT plugin)
+mai-web-mcp/               MCP tools for public web pages, game databases (including Wuthering Waves / Nanoka), and reference sites (includes local_mai-web MIT plugin)
 Start-QQBot*.cmd / .ps1    Local launcher scripts
 Stop-QQBot*.cmd / .ps1     Stop scripts
 settings.example.json      Settings template (copy to settings.json and edit)
@@ -197,6 +207,16 @@ Main dashboard APIs:
   - Each artwork counts as one item of `count` (1–2 artworks). If there are more than 4 images in total, they are automatically sent in batches.
   - Sent QQ messages or forwarded messages include the artwork title, author, and the `https://www.pixiv.net/artworks/...` link.
 - See [image-tools/README.md](image-tools/README.md) for detailed configuration, limitations, and API notes.
+
+### Per-conversation settings (persona and reply frequency)
+
+The dashboard's **Per-group / per-person settings** card lets you configure each allowed group or private conversation independently:
+
+- **Persona:** follow the global default, disable persona for this conversation, or select a specific `roles/<name>.md` persona card.
+- **Reply frequency** (groups): active mode (wake on every message), diving mode (wake on @ mentions, name, questions, pokes, keywords, or the ordinary-message probability), ordinary-message probability, and batching delay. Private chats wake on every message, so these options are not available there.
+- **Limits:** wake limits (per minute / per hour) and send limits (per minute / per hour). Leave a field empty to follow the global setting in `config.json`; `0` means unlimited.
+
+These settings are managed through a dashboard-only API and cannot be changed by AI tools. Persona choices and limits are stored in `qq-bridge\state\conversation-overrides.json` and are preserved when the social V2 state is reset. See [image-tools/README.md](image-tools/README.md) and the qq-bridge `/api/socialV2/conversation-settings` endpoint for details.
 
 ### Privacy and security
 

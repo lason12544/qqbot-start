@@ -282,6 +282,19 @@ input[type="file"]{background:#0b1b2d;color:var(--muted);border:1px solid var(--
 .media-group label{display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;color:var(--muted)}
 .media-group input{accent-color:var(--accent)}
 .media-save-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 4px}
+.behavior-list{display:flex;flex-direction:column;gap:10px;margin:10px 0 4px}
+.behavior-row{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:rgba(255,255,255,.02)}
+.behavior-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+.behavior-name{font-weight:650;font-size:13px}
+.behavior-id{color:var(--dim);font-size:11px}
+.behavior-kind{font-size:10.5px;padding:2px 8px;border:1px solid var(--line-2);border-radius:999px;color:var(--muted)}
+.behavior-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px 12px}
+.behavior-field{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted);min-width:0}
+.behavior-field input,.behavior-field select{width:100%;min-width:0}
+.behavior-field input:disabled,.behavior-field select:disabled{opacity:.45;cursor:not-allowed}
+.behavior-note{font-size:11px;color:var(--dim);margin-top:7px;line-height:1.6}
+.behavior-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.behavior-status{font-size:11.5px;color:var(--dim)}
 .mw-result{
   margin:0;min-height:70px;max-height:310px;overflow:auto;border:1px solid var(--line);border-radius:11px;
   background:#050c16;padding:11px 13px;font-family:var(--mono);font-size:11.5px;line-height:1.68;color:#c7daf0;
@@ -427,7 +440,7 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
     <div class="card-head">
       <div>
         <h2>插件 · MCP</h2>
-        <p class="desc">DSH 已載入的 MCP servers（<code>cordis.patch.yml</code>）。<b>mai-web</b> 就是你的 local_mai-web「网页与米游图鉴」移植版 — 繁體中文輸出、支援模糊／別名搜尋；也收錄了 <b>promilia.wiki</b>、<b>everness.info</b>、<b>sp.everness.info</b> 三個資料庫。</p>
+        <p class="desc">DSH 已載入的 MCP servers（<code>cordis.patch.yml</code>）。<b>mai-web</b> 就是你的 local_mai-web「网页与米游图鉴」移植版 — 繁體中文輸出、支援模糊／別名搜尋；也收錄了 <b>promilia.wiki</b>、<b>everness.info</b>、<b>sp.everness.info</b> 及 Nanoka 的 <b>ww.nanoka.cc</b> 鳴潮資料庫。</p>
       </div>
       <div class="pill" id="pluginSummary"><span class="dot"></span><span id="pluginSummaryText">讀取中…</span></div>
     </div>
@@ -451,8 +464,11 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
             <option value="異環">異環（NTE）</option>
             <option value="Silver Palace">Silver Palace（SP）</option>
           </optgroup>
+          <optgroup label="鳴潮">
+            <option value="鳴潮">鳴潮（Wuthering Waves・ww.nanoka.cc）</option>
+          </optgroup>
         </select>
-        <input id="mwQuery" type="text" placeholder="詞條：芙寧娜 / 黃泉；新站：活動 / 武器 / 道具 / 弧盤 / 動機 + 名稱" autocomplete="off">
+        <input id="mwQuery" type="text" placeholder="詞條：芙寧娜 / 黃泉；鳴潮：散华 / 角色 散华 / 聲骸 先鋒幼巖；新站：活動 / 武器 / 道具 / 弧盤 / 動機 + 名稱" autocomplete="off">
         <input id="mwFocus" type="text" placeholder="可選：元素爆發 / 終結技 / 大招" autocomplete="off">
         <button class="btn primary" id="mwQueryBtn">查詢</button>
       </div>
@@ -489,6 +505,22 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
     </div>
     <pre class="mw-result" id="botTestResult">按「測試 Bot」開始。</pre>
     <div class="small muted" id="botTestRecent" style="margin-top:8px">最近 QQ 錯誤：讀取中…</div>
+  </section>
+
+  <section class="card" id="behaviorCard">
+    <div class="card-head">
+      <div>
+        <h2>按群／按人設定（人設・回覆頻率）</h2>
+        <p class="desc">每個群組或私聊都可以獨立選擇人設（跟隨全域／不使用／指定角色），也可以設定回覆模式、普通訊息機率、合批時間，以及每分鐘／每小時的喚醒與發送上限。上限留空＝跟隨全域，0＝不限；儲存後即時生效。</p>
+      </div>
+      <div class="pill" id="behaviorPill"><span class="dot"></span><span id="behaviorPillText">讀取中…</span></div>
+    </div>
+    <div class="media-save-row" style="margin-top:0">
+      <button class="btn small" id="behaviorReload">重新讀取設定</button>
+      <span class="small muted" id="behaviorGlobalNote">全域預設：—</span>
+    </div>
+    <div id="behaviorList" class="behavior-list"><div class="small muted">讀取中…</div></div>
+    <pre class="mw-result" id="behaviorResult" style="min-height:32px;margin-top:10px">—</pre>
   </section>
 
   <section class="card" id="mediaCard">
@@ -1438,6 +1470,147 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
       $('#mediaSearchBtn').classList.remove('busy');
     }
   });
+  /* ---------------- 按群／按人設定（人設・回覆頻率） ---------------- */
+  let behaviorConfig = null;
+  const BEHAVIOR_LIMIT_FIELDS = [
+    ['maxWakePerMinute', '喚醒上限／分鐘'],
+    ['maxWakePerHour', '喚醒上限／小時'],
+    ['maxSendPerMinute', '發送上限／分鐘'],
+    ['maxSendPerHour', '發送上限／小時'],
+  ];
+  function behaviorMsg(text, kind) {
+    const el = $('#behaviorResult');
+    el.textContent = text;
+    el.classList.toggle('err-text', kind === 'err');
+  }
+  function renderBehaviorConfig(cfg) {
+    behaviorConfig = cfg;
+    const items = Array.isArray(cfg.items) ? cfg.items : [];
+    const roles = Array.isArray(cfg.roles) ? cfg.roles : [];
+    const gl = cfg.globalLimits || {};
+    const gw = cfg.globalWake || {};
+    $('#behaviorGlobalNote').textContent = '全域預設：人設 ' + (cfg.globalRole || '無')
+      + ' ｜ 喚醒 ' + (gl.maxWakePerMinute ?? 0) + '/分、' + (gl.maxWakePerHour ?? 0) + '/時'
+      + ' ｜ 發送 ' + (gl.maxSendPerMinute ?? 0) + '/分、' + (gl.maxSendPerHour ?? 0) + '/時'
+      + ' ｜ 預設 ' + (gw.mode === 'active' ? '活躍' : '潛水') + '、機率 ' + Math.round((Number(gw.probability) || 0) * 1000) / 10 + '%';
+    const customCount = items.filter((it) => it.role && it.role !== '__inherit__').length;
+    $('#behaviorPillText').textContent = '共 ' + items.length + ' 個對象' + (customCount ? ' · ' + customCount + ' 個人設覆寫' : '');
+    $('#behaviorList').innerHTML = items.length ? items.map((it) => {
+      const isPrivate = it.kind === 'private';
+      const label = it.name ? esc(it.name) : (isPrivate ? ('QQ ' + it.id) : ('群 ' + it.id));
+      const selectedRole = it.role || '__inherit__';
+      const roleOptions = [
+        '<option value="__inherit__"' + (selectedRole === '__inherit__' ? ' selected' : '') + '>跟隨全域（' + esc(cfg.globalRole || '無') + '）</option>',
+        '<option value="__none__"' + (selectedRole === '__none__' ? ' selected' : '') + '>不使用人設</option>',
+        ...roles.map((r) => '<option value="' + esc(r) + '"' + (selectedRole === r ? ' selected' : '') + '>' + esc(r) + '</option>'),
+      ];
+      if (selectedRole !== '__inherit__' && selectedRole !== '__none__' && !roles.includes(selectedRole)) {
+        roleOptions.push('<option value="' + esc(selectedRole) + '" selected>' + esc(selectedRole) + '（已不存在）</option>');
+      }
+      const wake = it.wake || {};
+      const limits = it.limits || {};
+      const limitHtml = BEHAVIOR_LIMIT_FIELDS.map(([name, title]) => {
+        const val = limits[name];
+        const ph = '跟隨全域（' + (it.globalLimits?.[name] ?? 0) + '；0＝不限）';
+        return '<label class="behavior-field">' + title
+          + '<input type="number" min="0" step="1" data-field="' + name + '" value="' + (val === null || val === undefined ? '' : esc(String(val))) + '" placeholder="' + esc(ph) + '"></label>';
+      }).join('');
+      const pct = Math.round((Number(wake.probability) || 0) * 1000) / 10;
+      const wakeFields = '<label class="behavior-field">回覆模式'
+        + '<select data-field="mode"' + (isPrivate ? ' disabled' : '') + '>'
+        + '<option value="active"' + (wake.mode === 'active' ? ' selected' : '') + '>活躍（每則訊息都喚醒）</option>'
+        + '<option value="diving"' + (wake.mode !== 'active' ? ' selected' : '') + '>潛水（按觸發條件）</option>'
+        + '</select></label>'
+        + '<label class="behavior-field">普通訊息機率（%）'
+        + '<input type="number" min="0" max="100" step="0.1" data-field="probability" value="' + esc(String(pct)) + '"' + (isPrivate ? ' disabled' : '') + '></label>'
+        + '<label class="behavior-field">合批等待（毫秒）'
+        + '<input type="number" min="1000" step="500" data-field="batchWindowMs" value="' + esc(String(wake.batchWindowMs ?? 2500)) + '"' + (isPrivate ? ' disabled' : '') + '></label>';
+      const note = isPrivate
+        ? '私聊每則訊息都會喚醒，所以回覆模式、機率與合批等待不適用；只可調整人設、喚醒上限與發送上限。'
+        : '「活躍」＝每則訊息都喚醒；「潛水」＝只在 @／名字／提問／拍一拍／觸發詞或普通訊息機率命中時喚醒。';
+      return '<div class="behavior-row" data-key="' + esc(it.key) + '">'
+        + '<div class="behavior-head"><span class="behavior-name">' + label + '</span><span class="behavior-id">' + esc(it.key) + '</span><span class="behavior-kind">' + (isPrivate ? '私聊' : '群組') + '</span></div>'
+        + '<div class="behavior-grid"><label class="behavior-field">人設<select data-field="role">' + roleOptions.join('') + '</select></label>' + wakeFields + limitHtml + '</div>'
+        + '<div class="behavior-note">' + note + '</div>'
+        + '<div class="behavior-actions"><button class="btn small primary" data-behavior-save>儲存此對象</button><button class="btn small" data-behavior-reset>還原全域</button><span class="behavior-status" data-behavior-status></span></div>'
+        + '</div>';
+    }).join('') : '<div class="small muted">目前沒有可設定的群組或私聊對象（請先設定 bridge 的 allow.groups／allow.private）。</div>';
+  }
+  async function loadBehaviorConfig() {
+    try {
+      const cfg = await mediaApi('/api/conversation-settings');
+      renderBehaviorConfig(cfg);
+    } catch (e) {
+      $('#behaviorPillText').textContent = '讀取失敗';
+      behaviorMsg('讀取設定失敗：' + e.message, 'err');
+    }
+  }
+  function readBehaviorRow(row) {
+    const key = row.dataset.key;
+    const isPrivate = key.startsWith('private:');
+    const getField = (name) => row.querySelector('[data-field="' + name + '"]');
+    const body = { key, role: getField('role').value };
+    const limits = {};
+    for (const [name, title] of BEHAVIOR_LIMIT_FIELDS) {
+      const raw = getField(name).value.trim();
+      if (raw === '') { limits[name] = null; continue; }
+      const n = Number(raw);
+      if (!Number.isFinite(n) || n < 0 || !Number.isInteger(n)) throw new Error(title + '必須是不少於 0 的整數');
+      limits[name] = n;
+    }
+    body.limits = limits;
+    if (!isPrivate) {
+      const pRaw = getField('probability').value.trim();
+      const p = Number(pRaw);
+      if (!Number.isFinite(p) || p < 0 || p > 100) throw new Error('普通訊息機率必須在 0 到 100 之間');
+      const msRaw = getField('batchWindowMs').value.trim();
+      const ms = Number(msRaw);
+      if (!Number.isFinite(ms) || ms < 1000) throw new Error('合批等待必須不少於 1000 毫秒');
+      // 只有真正改動嘅喚醒欄位才送出，避免只改人設／上限時意外重置潛水計時器。
+      const orig = behaviorConfig && Array.isArray(behaviorConfig.items)
+        ? behaviorConfig.items.find((it) => it.key === key) : null;
+      const origWake = orig && orig.wake ? orig.wake : null;
+      const wake = {};
+      const mode = getField('mode').value;
+      if (!origWake || mode !== origWake.mode) wake.mode = mode;
+      if (!origWake || Math.abs((p / 100) - Number(origWake.probability || 0)) > 1e-9) wake.probability = p / 100;
+      if (!origWake || Math.round(ms) !== Number(origWake.batchWindowMs || 0)) wake.batchWindowMs = Math.round(ms);
+      if (Object.keys(wake).length) body.wake = wake;
+    }
+    return body;
+  }
+  $('#behaviorList').addEventListener('click', async (ev) => {
+    const btn = ev.target.closest('button[data-behavior-save],button[data-behavior-reset]');
+    if (!btn) return;
+    const row = btn.closest('.behavior-row');
+    if (!row) return;
+    const status = row.querySelector('[data-behavior-status]');
+    const key = row.dataset.key;
+    let body;
+    try {
+      if (btn.hasAttribute('data-behavior-reset')) {
+        body = { key, role: '__inherit__', limits: { maxWakePerMinute: null, maxWakePerHour: null, maxSendPerMinute: null, maxSendPerHour: null } };
+        if (!key.startsWith('private:')) body.wakeReset = true;
+      } else {
+        body = readBehaviorRow(row);
+      }
+    } catch (e) {
+      status.textContent = '❌ ' + e.message;
+      return;
+    }
+    status.textContent = '儲存中…';
+    try {
+      const cfg = await mediaApi('/api/conversation-settings', body);
+      renderBehaviorConfig(cfg);
+      behaviorMsg('✅ 已儲存 ' + key + ' 的設定。', 'ok');
+    } catch (e) {
+      status.textContent = '❌ 儲存失敗';
+      behaviorMsg('儲存 ' + key + ' 失敗：' + e.message, 'err');
+    }
+  });
+  $('#behaviorReload').addEventListener('click', loadBehaviorConfig);
+  loadBehaviorConfig();
+
   loadMediaConfig();
 
   /* ---------------- 嵌入檢視 ---------------- */

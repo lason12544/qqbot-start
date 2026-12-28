@@ -394,7 +394,11 @@ async function bridgeApi(pathname, method = 'GET', body, timeoutMs = 4000) {
   const text = await res.text();
   let data = null;
   try { data = JSON.parse(text); } catch {}
-  if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+  if (!res.ok) {
+    const error = new Error(data?.error || `HTTP ${res.status}`);
+    error.statusCode = res.status;
+    throw error;
+  }
   return data ?? {};
 }
 
@@ -1536,6 +1540,26 @@ async function saveMediaPolicy(body) {
   return await mediaPublicConfig();
 }
 
+// 按群／按私聊的「人设與回覆頻率」設定：實際資料與寫入由 bridge 管理，
+// dashboard 只負責整合 SnowLuma 群名／好友名，方便在同一個控制台操作。
+async function conversationBehaviorConfig() {
+  const raw = await bridgeApi('/api/socialV2/conversation-settings', 'GET', undefined, 8000);
+  const [groupNames, friendNames] = await Promise.all([snowlumaGroupNames(), snowlumaFriendNames()]);
+  const selfId = String(settings.expectedBotQQ || '').trim();
+  const items = (Array.isArray(raw.items) ? raw.items : [])
+    .filter((item) => !(item && item.kind === 'private' && String(item.id) === selfId))
+    .map((item) => ({
+      ...item,
+      name: item.kind === 'group' ? (groupNames[item.id] || '') : (friendNames[item.id] || ''),
+    }));
+  return { ...raw, ok: true, items };
+}
+
+async function saveConversationBehavior(body) {
+  await bridgeApi('/api/socialV2/conversation-settings', 'POST', body, 12000);
+  return await conversationBehaviorConfig();
+}
+
 async function saveMediaSecrets(body) {
   const secrets = readMediaSecrets();
   let changed = false;
@@ -2068,6 +2092,15 @@ async function handleDashboard(req, res) {
       }
       if (pathname === '/api/media/config' && req.method === 'GET') {
         sendJson(res, 200, await mediaPublicConfig());
+        return;
+      }
+      if (pathname === '/api/conversation-settings' && req.method === 'GET') {
+        sendJson(res, 200, await conversationBehaviorConfig());
+        return;
+      }
+      if (pathname === '/api/conversation-settings' && req.method === 'POST') {
+        const body = await readBody(req);
+        sendJson(res, 200, await saveConversationBehavior(body));
         return;
       }
       if (pathname === '/api/media/policy' && req.method === 'POST') {
