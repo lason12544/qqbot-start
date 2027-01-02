@@ -518,5 +518,287 @@ async def pixiv_send(key: str, token: str, query: str = "", rating: str = "auto"
     return "\n".join(lines)[:1500]
 
 
+# ─────────────────────────── 語音（TTS） ───────────────────────────
+
+import voice_client  # noqa: E402
+
+
+@mcp.tool()
+async def voice_say(key: str, token: str, text: str, voice: str = "") -> str:
+    """用 TTS 將一句話變成語音，當 QQ 語音發到本群／私聊（聲線喺控制台「語音」設定）。
+
+    key/token: 目前會話 key 同【會話令牌】。text: 要講嘅內容（口語、短句，最多約 200 字；唔好放網址或 emoji）。
+    voice: 聲線 id 或名稱（留空＝呢個群／人嘅設定聲線或預設聲線）。群友要求「用某某嘅聲線講」就傳嗰個名稱（例如「流螢」）；
+      唔肯定有邊啲聲線就傳 "list" 查；指定咗但冇呢個聲線會回錯誤同可用清單，唔好偷偷改用預設聲線。
+      只係今次用指定聲線，下一句起仍然用預設聲線。控制台可加 Edge-TTS 聲線或 GPT-SoVITS 克隆聲線（例如角色聲）。
+    語音係「開口說話」嘅強表達，唔好每句都用；有人叫你講句話／發語音，或者真係值得用聲音講先用。
+    成功後唔使再用文字重複同一句。失敗照實講。
+    """
+    canonical = common.canonical_key(key)
+    if not canonical:
+        return "❌ key 格式錯誤（應為 group:群號 或 private:QQ號）"
+    if not common.verify_agent_token(canonical, token):
+        return "❌ 會話令牌無效（token 同 key 唔配），已拒絕。"
+    cfg = voice_client.load_config()
+    if not voice_client.conversation_enabled(cfg, canonical):
+        return "❌ 呢度未開放語音（管理員可喺控制台「語音」開啟）。"
+    listing = "；".join("%s（id=%s%s）" % (x.get("label") or x["id"], x["id"], "，預設" if x["id"] == cfg.get("defaultVoice") else "")
+                        for x in cfg["voices"])
+    wanted = str(voice or "").strip()
+    if wanted.lower() in ("?", "list", "列表", "聲線", "聲線列表"):
+        return "可用聲線：" + listing + "。用 voice 傳 id 或名稱；留空就用這個群／人嘅設定聲線或預設聲線。"
+    if wanted:
+        # 指定咗聲線就一定要搵到：搵唔到唔可以悄悄退回預設聲線（否則「用流螢講」會用錯聲仲話成功）
+        v = voice_client.match_voice(cfg, wanted)
+        if not v:
+            return "❌ 冇「%s」呢個聲線。可用聲線：%s。請用其中一個，或者照實同對方講未有呢個聲線（管理員可喺控制台「找角色聲線」加）。" % (wanted, listing)
+    else:
+        v = voice_client.find_voice(cfg, "", canonical)
+    if not v:
+        return "❌ 未設定任何聲線。"
+    try:
+        data, ext = await asyncio.to_thread(voice_client.synth, text, v, cfg)
+    except Exception as exc:
+        return "❌ 語音生成失敗：" + str(exc)[:250]
+    audio_dir = common.bridge_dir() / "audio"
+    audio_dir.mkdir(exist_ok=True)
+    name = "tts_%s.%s" % (uuid.uuid4().hex[:10], ext)
+    (audio_dir / name).write_bytes(data)
+    try:
+        res = await _bridge("/api/socialV2/send-voice", method="POST",
+                            payload={"key": canonical, "voice": name, "label": "tts"},
+                            agent_token=token, timeout=90)
+    except Exception as exc:
+        return "❌ 發送語音失敗：" + str(exc)[:250]
+    finally:
+        # 發完就刪暫存音檔，避免語音庫堆積
+        async def _rm():
+            await asyncio.sleep(120)
+            try:
+                (audio_dir / name).unlink()
+            except Exception:
+                pass
+        asyncio.create_task(_rm())
+    return "✅ 已用「%s」發出語音（%s）。唔使再用文字重複同一句。" % (v.get("label") or v["id"], res.get("detail") or ext)
+
+
+# ─────────────────────────── ComfyUI 畫圖 ───────────────────────────
+
+import time  # noqa: E402
+import uuid  # noqa: E402
+import comfy_client  # noqa: E402
+
+_COMFY_LOCK = asyncio.Lock()
+_COMFY_JOBS: dict = {}
+_COMFY_PENDING = 0
+COMFY_MAX_PENDING = 4
+COMFY_MAX_REFS = 4
+
+
+def _split_queries(text: str):
+    """「芙寧娜、流螢」「Furina | Firefly」「a; b」→ 每個角色一條搜尋詞。"""
+    parts = re.split(r"\s*(?:[|;,，、；／/]|\band\b|\s和\s|\s與\s|\s跟\s)\s*", str(text or "").strip())
+    out = []
+    for p in parts:
+        p = p.strip()
+        if p and p not in out:
+            out.append(p)
+    return out[:COMFY_MAX_REFS]
+
+
+async def _comfy_pixiv_ref(pixiv_id: str, query: str, rating: str, skip_ids=()):
+    """Return (jpeg bytes, pixiv link, candidate). Honors BLOCK_TAGS / R-18G filtering."""
+    pid = re.sub(r"\D", "", str(pixiv_id or ""))
+    if pid:
+        def _detail():
+            api = pixiv_client.login()
+            d = api.illust_detail(int(pid))
+            it = pixiv_client._get(d, "illust")
+            if not it:
+                raise RuntimeError("搵唔到作品 %s" % pid)
+            if pixiv_client._blocked(it):
+                raise RuntimeError("該作品含被禁止嘅標籤，已拒絕")
+            tags = {str(t).casefold() for t in pixiv_client._illust_tags(it)}
+            if tags & {t.casefold() for t in pixiv_client.GORE_TAGS}:
+                raise RuntimeError("該作品屬 R-18G／獵奇，已拒絕")
+            if pixiv_client._effective_x_restrict(it) and rating != "r18":
+                raise RuntimeError("該作品係成人向，當前唔係 R18 會話，已拒絕")
+            return pixiv_client._norm(it)
+        cand = await asyncio.to_thread(_detail)
+    else:
+        # 參考圖一律用 r17（不露點）候選：成人向圖做參考容易令新圖崩壞，而且 r17 夠睇清角色設計。
+        cands, _ = await asyncio.to_thread(pixiv_client.search_candidates, query, "r17", 12)
+        cands = [c for c in cands if str(c.get("id")) not in set(skip_ids)]
+        if not cands:
+            raise RuntimeError("Pixiv 搵唔到「%s」嘅參考圖" % query)
+
+        # 參考圖最好係單人作品：CP 圖／多人圖會令新圖多出第三個人或混埋外觀。
+        def _multi(c):
+            title = str(c.get("title") or "")
+            tags = {str(t).casefold() for t in (c.get("tags") or [])}
+            return bool(re.search(r"\s[x×&]\s|×|＆", title)) or bool(
+                tags & {"カップリング", "cp", "百合", "腐向け", "複数人", "2人", "二人", "multiple girls", "2girls"})
+        school = ("教室", "学校", "學校", "学園", "學園", "制服", "校服", "school", "classroom", "uniform", "JK", "セーラー")
+
+        def _schoolish(c):
+            text = (str(c.get("title") or "") + " " + " ".join(str(t) for t in (c.get("tags") or []))).casefold()
+            return any(w.casefold() in text for w in school)
+
+        sugg = {t.casefold() for t in pixiv_client.SUGGESTIVE_TAGS}
+
+        def _suggestive(c):
+            text = str(c.get("title") or "").casefold()
+            tags = {str(t).casefold() for t in (c.get("tags") or [])}
+            return bool(tags & sugg) or any(w in text for w in ("诱惑", "誘惑", "エロ", "sexy", "lewd"))
+
+        # 學校題材一律唔用做參考；其餘按「單人 + 唔擦邊」→「單人」→ 其他 揀。
+        cands = [c for c in cands if not _schoolish(c)]
+        if not cands:
+            raise RuntimeError("Pixiv「%s」嘅候選都係學校題材，已跳過；請換個關鍵詞" % query)
+        ranked = ([c for c in cands if not _multi(c) and not _suggestive(c)]
+                  or [c for c in cands if not _multi(c)] or cands)
+        cand = ranked[0]
+    pages = await asyncio.to_thread(pixiv_client.illust_pages, cand, 1)
+    data, _mime = await asyncio.to_thread(pixiv_client.fetch_image, pages[0], 1280, 1_800_000)
+    return data, _pixiv_link(cand), cand
+
+
+def _job_view(job):
+    return {k: v for k, v in job.items() if k != "task"}
+
+
+async def _comfy_job(job_id, canonical, token, want, prompt, sources, mode, aspect):
+    """sources: list of dicts {kind: message|url|pixiv_id|pixiv_query, value, label}. 背景先攞參考圖再畫。"""
+    global _COMFY_PENDING
+    job = _COMFY_JOBS[job_id]
+    refs, labels, links, notes = [], [], [], []
+    try:
+        job["state"] = "fetching"
+        comfy_client.record_job(job_id, state="fetching")
+        used_ids = []
+        for src in sources:
+            if src["kind"] in ("message", "url"):
+                data, _m, how = await _image_bytes_for(canonical, token,
+                                                       src["value"] if src["kind"] == "message" else "",
+                                                       src["value"] if src["kind"] == "url" else "")
+                refs.append(data)
+                labels.append(src.get("label") or "")
+                notes.append("人設圖")
+            else:
+                data, link, cand = await _comfy_pixiv_ref(
+                    src["value"] if src["kind"] == "pixiv_id" else "",
+                    src["value"] if src["kind"] == "pixiv_query" else "", want, used_ids)
+                used_ids.append(str(cand.get("id")))
+                refs.append(data)
+                labels.append(src.get("label") or (src["value"] if src["kind"] == "pixiv_query" else ""))
+                links.append(link)
+                notes.append("Pixiv《%s》" % (cand.get("title") or "?")[:30])
+        job["refs"] = notes
+        comfy_client.record_job(job_id, state="queued", refs=notes, links=links)
+        async with _COMFY_LOCK:
+            job["state"] = "running"
+            comfy_client.record_job(job_id, state="running", started=time.time())
+            data, info = await asyncio.to_thread(
+                comfy_client.generate, prompt, refs, mode, want, aspect, None, 300, labels)
+        mode_name = {"qwen_edit": "Qwen 編輯", "sdxl": "SDXL/Illustrious", "z_image": "Z-Image"}.get(info["mode"], info["mode"])
+        caption = "AI 生成（%s · %ss · seed %s）" % (mode_name, info["seconds"], info["seed"])
+        if links:
+            caption += "\n參考：" + "\n".join(links)
+        await _bridge("/api/socialV2/send-image", method="POST",
+                      payload={"key": canonical, "images": [{"data": base64.b64encode(data).decode("ascii"),
+                                                             "mimeType": "image/jpeg"}],
+                               "rating": want, "caption": caption[:290], "forward": want == "r18"},
+                      agent_token=token, timeout=120)
+        job["state"] = "done"
+        job["info"] = info
+        comfy_client.record_job(job_id, state="done", info=info)
+    except Exception as exc:
+        job["state"] = "failed"
+        job["error"] = str(exc)[:300]
+        comfy_client.record_job(job_id, state="failed", error=str(exc)[:300])
+        try:
+            await _bridge("/api/socialV2/send-message", method="POST",
+                          payload={"key": canonical, "messages": ["畫圖失敗：" + str(exc)[:150]]},
+                          agent_token=token, timeout=30)
+        except Exception:
+            pass
+    finally:
+        _COMFY_PENDING = max(0, _COMFY_PENDING - 1)
+        while len(_COMFY_JOBS) > 30:
+            _COMFY_JOBS.pop(next(iter(_COMFY_JOBS)))
+
+
+@mcp.tool()
+async def comfy_draw(key: str, token: str, prompt: str, mode: str = "auto", rating: str = "r17",
+                     message_id: str = "", url: str = "", pixiv_id: str = "", pixiv_query: str = "",
+                     aspect: str = "3:4") -> str:
+    """用本機 ComfyUI 畫圖，完成後自動發到本群／私聊（背景搵參考圖再生成，約 20–90 秒，呢個工具會即刻返回）。
+
+    key/token: 目前會話 key 同【會話令牌】。prompt: 想畫嘅內容（英文最穩；描述場景／動作／服裝，多角色時寫清楚各人做乜）。
+    參考圖來源（可組合，最多 4 張，都冇就純文字生圖）：
+      message_id: 群友發嘅人設圖訊息（或引用有圖嘅訊息）；url: 公開圖片網址；
+      pixiv_id: 指定 Pixiv 作品 id（多個用逗號分隔）；
+      pixiv_query: 叫我上 Pixiv 搜參考圖。**多個角色用「、」或「|」分隔，每個角色各搜一張**，
+        例如「芙寧娜、流螢」→ 搜兩張再畫兩人同框（會跳過未成年／R-18G 標籤）。
+    mode: auto／qwen_edit（參考圖→新場景，支援多角色同框，SFW/擦邊）／sdxl（成人向 Illustrious，r18；
+      單張參考會用 IP-Adapter，多角色時靠 prompt 寫角色名同外觀）／z_image（純文字）。
+    rating: r17（預設）或 r18（成人向，只有該群／人已開放 R18 先得）。aspect: 1:1／3:4／4:3／9:16／16:9（多角色建議 4:3 或 16:9）。
+    規則：只畫明確成年嘅虛構角色；未成年／學生／兒童字眼會被拒絕。同一時間只畫一張，排隊最多 4 張。
+    收到「已受理」後講一句「畫緊，稍等」就好，唔好重複呼叫；失敗結果系統會自動通知。
+    """
+    global _COMFY_PENDING
+    canonical = common.canonical_key(key)
+    if not canonical:
+        return "❌ key 格式錯誤（應為 group:群號 或 private:QQ號）"
+    if not common.verify_agent_token(canonical, token):
+        return "❌ 會話令牌無效（token 同 key 唔配），已拒絕。"
+    kind, target_id = canonical.split(":", 1)
+    policy = common.read_policy()
+    gp = ((policy.get("groups") if kind == "group" else policy.get("privates")) or {}).get(target_id) or {}
+    allowed = [r for r in ("r17", "r18") if gp.get(r) is True]
+    if not allowed:
+        return "❌ 呢度未開放圖片功能。請管理員去控制台「圖片 / Pixiv」白名單勾選 R17 或 R18。"
+    want = str(rating or "r17").lower()
+    if want in ("", "auto"):
+        want = "r17" if "r17" in allowed else "r18"
+    if want not in ("r17", "r18"):
+        return "❌ rating 只能係 r17 或 r18"
+    if want not in allowed:
+        return "❌ 呢度未開放 %s，只開放 %s。" % (want.upper(), "、".join(x.upper() for x in allowed))
+    prompt = str(prompt or "").strip()
+    if len(prompt) < 3:
+        return "❌ prompt 太短"
+    hits = comfy_client.blocked_words(prompt + " " + str(pixiv_query or ""))
+    if hits:
+        return "❌ 內容含未成年／學生相關字眼（%s），已拒絕。只畫明確成年嘅角色。" % "、".join(hits)
+    m = str(mode or "auto").lower().replace("-", "_")
+    if want == "r18" and m in ("auto", "qwen_edit", "z_image"):
+        m = "sdxl"
+    if _COMFY_PENDING >= COMFY_MAX_PENDING:
+        return "❌ 畫圖隊列已滿（%d），遲啲再試。" % COMFY_MAX_PENDING
+    sources = []
+    if message_id:
+        sources.append({"kind": "message", "value": str(message_id)})
+    if url:
+        sources.append({"kind": "url", "value": str(url)})
+    for pid in [x for x in re.split(r"[\s,，、|]+", str(pixiv_id or "")) if x]:
+        sources.append({"kind": "pixiv_id", "value": pid})
+    for q in _split_queries(pixiv_query):
+        sources.append({"kind": "pixiv_query", "value": q, "label": q})
+    sources = sources[:COMFY_MAX_REFS]
+    job_id = uuid.uuid4().hex[:8]
+    _COMFY_JOBS[job_id] = {"state": "queued", "key": canonical}
+    ahead = _COMFY_PENDING
+    _COMFY_PENDING += 1
+    comfy_client.record_job(job_id, state="queued", source="qq", key=canonical, mode=m, rating=want,
+                            prompt=prompt[:200], refs=[s["kind"] + ":" + s["value"][:40] for s in sources])
+    _COMFY_JOBS[job_id]["task"] = asyncio.create_task(
+        _comfy_job(job_id, canonical, token, want, prompt, sources, m, aspect))
+    desc = "、".join(("Pixiv 搜「%s」" % s["value"]) if s["kind"] == "pixiv_query" else
+                    ("Pixiv #%s" % s["value"]) if s["kind"] == "pixiv_id" else "人設圖" for s in sources)
+    return "✅ 已受理（job %s，前面 %d 張排隊；%s）。會先搵參考圖再畫，完成後自動發圖，可以先講一句「畫緊」。" % (
+        job_id, ahead, desc or "純文字生圖")
+
+
 if __name__ == "__main__":
     mcp.run(transport="stdio")

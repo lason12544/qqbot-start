@@ -8,3 +8,4 @@ pixivpy3==3.7.5
 rapidfuzz==4.0.1
 requests==2.34.2
 yarl==1.25.1
+edge-tts

@@ -43,3 +43,20 @@ node_modules/
 Thumbs.db
 .vscode/
 .idea/
+voice-refs/
+voice-config.json
+comfy-jobs.json
+
+snowluma-auth.json
+**/snowluma-auth.json
+
+# 內含的 qq-bridge：執行期檔案不進倉庫
+qq-bridge/config.json
+qq-bridge/state/
+qq-bridge/audio/
+qq-bridge/node_modules/
+qq-bridge/*.log
+
+qq-bridge/state/search-exhausted.json
+
+voice-models/

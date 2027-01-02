@@ -123,3 +123,10 @@ $py = 'D:\QQbot\QQbotStart\mai-web-mcp\.venv\Scripts\python.exe'
 - 已改 `server.py` 的 MCP instructions 與 hoyo_database docstring，說明分類前綴與 range；`toolCallTimeoutMs` 151000→155000 觸發 DSH 熱重載（新 MCP python pid 36156），已實測 MCP `武器 見習獵人短刀`、`弧盤 勿忘傘`、`動機 鏡中你我之謎` 成功。
 - 控制台「試查」提示已更新；server.mjs features 加「武器／道具／活動」；已重啟控制台 server (pid 見 status)。實測所有分類及 URL 直接 lookup：`test_categories.py`、`test_category_urls.py` 全成功（除 Silver Palace 活動 = 網站本身冇）。
 - 文件：`QQbotStart\README.md`、`mai-web-mcp\README.md` 亦有追加。
+
+### 2026-12-28：加入 ww.nanoka.cc（鳴潮）
+
+- `hoyo_database(game="鳴潮", query=...)` 新增 Nanoka 的鳴潮資料庫（<https://ww.nanoka.cc/>）；`game` 也接受 `ww`、`Wuthering Waves`、`wuwa`。
+- 可查角色（技能／共鳴鏈／共鳴迴路／推薦配裝／突破材料）、武器、聲骸、怪物、道具、合鳴套裝、成就；支援類別前綴（`角色 散华`、`武器 教学长刃`、`声骸 先锋幼岩`、`怪物 先锋幼岩`、`道具 贝币`、`合鸣 凝夜白霜`、`成就 孤鸯鸣泣之时`）。
+- 也支援 `https://ww.nanoka.cc/` 及 `/character/[id]`、`/weapon/[id]`、`/echo/[id]`、`/monster/[id]`、`/item/[id]`、`/achievement` 網址；資料版本從 `https://static.nanoka.cc/manifest.json` 解析，靜態資料在 `https://static.nanoka.cc/ww/<版本>/`，快取 30 分鐘。
+- `focus` 會篩選相關行；`大招`／`終結技` 對應鳴潮的「共鳴解放」。輸出轉繁體中文。

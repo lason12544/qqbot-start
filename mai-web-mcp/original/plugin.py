@@ -624,7 +624,7 @@ async def abyss(game,options):
 
 
 
-HELP = ABYSS_HELP + "\n网页摘录：/网页 https://www.python.org Python\n游戏资料：/图鉴 原神 芙宁娜 元素爆发\n/图鉴 崩铁 黄泉\n/图鉴 绝区零 艾莲\n/nanoka 崩铁 黄泉 终结技\n最后的关键词可省略。"
+HELP = ABYSS_HELP + "\n网页摘录：/网页 https://www.python.org Python\n游戏资料：/图鉴 原神 芙宁娜 元素爆发\n/图鉴 崩铁 黄泉\n/图鉴 绝区零 艾莲\n/图鉴 鸣潮 散华\n/图鉴 鸣潮 角色 散华\n/nanoka 崩铁 黄泉 终结技\n最后的关键词可省略。"
 PATTERN = r"^[/／](?P<cmd>深渊|网页|图鉴|nanoka|原神|崩铁|星铁|绝区零)(?:\s+(?P<body>[\s\S]+))?$"
 
 

@@ -331,6 +331,79 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
   .plugin-item.maiweb{grid-column:span 1}
   .tester-row{grid-template-columns:1fr}
 }
+.fb-status{margin:0 0 8px;font-size:13px}
+.fb-item{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.4fr) auto;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
+.fb-item .no{font-family:var(--mono);color:var(--dim)}
+@media (max-width:860px){.fb-item{grid-template-columns:1fr}}
+/* ---- 分頁 / 折疊 ---- */
+.pagenav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);position:sticky;top:8px;z-index:20;backdrop-filter:blur(8px)}
+.pagenav>button[data-nav]{background:transparent;color:var(--muted);border:1px solid transparent;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
+.pagenav>button[data-nav]:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.pagenav>button[data-nav].active{color:#bff8ee;background:rgba(69,224,193,.1);border-color:rgba(69,224,193,.35)}
+.pagenav .spacer{flex:1}
+.page-hidden{display:none !important}
+.card.collapsible>.card-head{cursor:pointer;user-select:none}
+.card.collapsible>.card-head h2::before{content:"▾";display:inline-block;width:1.1em;color:var(--dim);transition:transform .15s}
+.card.collapsed>.card-head h2::before{transform:rotate(-90deg)}
+.card.collapsed>*:not(.card-head){display:none !important}
+.card.collapsed{padding-bottom:14px}
+/* ---- 白名單勾選 ---- */
+.wl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.wl-col{display:grid;gap:8px;align-content:start;min-width:0}
+.wl-head{display:flex;justify-content:space-between;align-items:baseline}
+.wl-tools{display:flex;gap:6px;flex-wrap:wrap}
+.wl-list{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);padding:4px}
+.wl-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 10px;border-radius:9px;cursor:pointer}
+.wl-row:hover{background:rgba(255,255,255,.04)}
+.wl-row.on{background:rgba(69,224,193,.08)}
+.wl-row input{width:16px;height:16px;accent-color:var(--accent)}
+.wl-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wl-row .id{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.wl-row.ghost .nm{color:var(--muted);font-style:italic}
+.sl-auth{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
+.sl-auth input{flex:1 1 260px;min-width:200px}
+.embed-wrap{height:78vh !important;min-height:520px}
+@media (max-width:860px){.wl-grid{grid-template-columns:1fr}}
+/* ---- 畫圖隊列 ---- */
+.cj-list{display:grid;gap:8px}
+.cj-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
+.cj-main{min-width:0;overflow-wrap:anywhere;line-height:1.5}
+.hunt-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
+.hunt-item .meta{font-size:12px;color:var(--muted);margin-top:3px}
+.hunt-clip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
+.hunt-clip .txt{line-height:1.5}
+.hunt-clip audio{grid-column:1 / -1;width:100%;height:34px}
+.hunt-clip .acts{display:flex;gap:6px;align-items:flex-start}
+/* ---- 語音聲線卡片 ---- */
+input[type="password"],input[type="number"]{width:100%;background:var(--bg-2);color:var(--text);border:1px solid var(--line-2);border-radius:10px;padding:9px 11px;font:inherit}
+input[type="password"]:focus,input[type="number"]:focus{outline:none;border-color:var(--accent)}
+.vc-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 18px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel-2)}
+.vc-field{min-width:240px;margin:0}
+.vc-sovits{display:flex;align-items:center;gap:8px;margin-left:auto}
+.vc-switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;padding-bottom:8px}
+.vc-switch input{width:16px;height:16px;accent-color:var(--accent)}
+.vc-adv{margin:10px 0 0;color:var(--muted);font-size:13px}
+.vc-adv summary{cursor:pointer;padding:4px 0}
+.vc-adv input{margin-top:6px;max-width:420px}
+.vc-list{display:grid;gap:10px}
+.vc-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel-2);transition:border-color .15s}
+.vc-item:hover{border-color:var(--line-2)}
+.vc-item.is-default{border-color:rgba(69,224,193,.45);box-shadow:0 0 0 1px rgba(69,224,193,.12) inset}
+.vc-item-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.vc-item-head .spacer,.vc-actions .spacer{flex:1}
+.vc-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;align-items:end}
+.vc-grid input,.vc-grid select{height:38px;padding:0 11px}
+.vc-grid .field{margin:0}
+.vc-grid .vc-wide{grid-column:span 2}
+.vc-grid .vc-half{grid-column:span 1}
+.vc-grid .vc-name{grid-column:span 2}
+.vc-actions{display:flex;align-items:center;gap:8px;margin-top:10px}
+.vc-test{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,240px) auto;gap:8px;align-items:center}
+.vc-test:has(> :nth-child(2):last-child){grid-template-columns:minmax(0,1fr) auto}
+.vc-audio{width:100%;margin-top:8px;height:38px}
+.vc-conv{display:grid;grid-template-columns:minmax(140px,1fr) auto minmax(160px,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
+.vc-conv .vc-switch{padding:0}
+@media (max-width:760px){.vc-grid{grid-template-columns:1fr 1fr}.vc-grid>*{grid-column:span 2 !important}.vc-test,.vc-conv{grid-template-columns:1fr}.vc-sovits{margin-left:0}}
 </style>
 </head>
 <body>
@@ -356,7 +429,21 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
   </div>
   <div class="offline-bar" id="accountWarnBar"></div>
 
-  <section class="card toolbar">
+  <nav class="pagenav" id="pageNav">
+    <button data-nav="overview" class="active">總覽</button>
+    <button data-nav="chat">聊天與白名單</button>
+    <button data-nav="media">圖片 · 畫圖 · 語音</button>
+    <button data-nav="model">模型</button>
+    <button data-nav="plugins">插件 · MCP</button>
+    <button data-nav="bridge">qq-bridge 控制台</button>
+    <button data-nav="snowluma">SnowLuma</button>
+    <button data-nav="logs">日誌</button>
+    <span class="spacer"></span>
+    <button class="btn small ghost" id="collapseAll" title="收合目前頁所有卡片">全部收合</button>
+    <button class="btn small ghost" id="expandAll" title="展開目前頁所有卡片">全部展開</button>
+  </nav>
+
+  <section data-page="overview" class="card toolbar">
     <button class="btn primary" id="btnStartQQ">▶ 啟動 QQ 服務</button>
     <button class="btn" id="btnRestartQQ">⟳ 重啟 QQ 服務</button>
     <button class="btn danger" id="btnStopQQ">■ 停止 QQ 服務</button>
@@ -368,7 +455,7 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
     </div>
   </section>
 
-  <section class="service-grid">
+  <section data-page="overview" class="service-grid">
     <!-- SnowLuma -->
     <article class="card service" data-svc="snowluma">
       <div class="svc-top">
@@ -436,7 +523,7 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
     </article>
   </section>
 
-  <section class="card" id="pluginsCard">
+  <section data-page="plugins" class="card" id="pluginsCard">
     <div class="card-head">
       <div>
         <h2>插件 · MCP</h2>
@@ -491,7 +578,38 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
     </div>
   </section>
 
-  <section class="card" id="botTestCard">
+  <section class="card" data-page="chat" id="wlCard">
+    <div class="card-head">
+      <div>
+        <h2>AI 聊天白名單（勾選加入）</h2>
+        <p class="desc">從 SnowLuma 讀取這個 QQ 的全部好友與群，勾選後按「儲存白名單」；只有勾選的好友／群，AI 才會回話。已在白名單但不在清單內的號碼會保留。</p>
+      </div>
+      <div class="embed-actions">
+        <button class="btn small" id="wlReload">↻ 重新讀取</button>
+      </div>
+    </div>
+    <div class="wl-grid">
+      <div class="wl-col">
+        <div class="wl-head"><b>群</b><span class="small muted" id="wlGroupCount"></span></div>
+        <input type="text" id="wlGroupSearch" placeholder="搜尋群名稱或群號" autocomplete="off">
+        <div class="wl-tools"><button class="btn small ghost" data-wl="group-all">全選可見</button><button class="btn small ghost" data-wl="group-none">取消可見</button><button class="btn small ghost" data-wl="group-only">只看已勾選</button></div>
+        <div class="wl-list" id="wlGroups"><p class="small muted">載入中…</p></div>
+      </div>
+      <div class="wl-col">
+        <div class="wl-head"><b>好友（私聊）</b><span class="small muted" id="wlFriendCount"></span></div>
+        <input type="text" id="wlFriendSearch" placeholder="搜尋備註、暱稱或 QQ 號" autocomplete="off">
+        <div class="wl-tools"><button class="btn small ghost" data-wl="friend-all">全選可見</button><button class="btn small ghost" data-wl="friend-none">取消可見</button><button class="btn small ghost" data-wl="friend-only">只看已勾選</button></div>
+        <div class="wl-list" id="wlFriends"><p class="small muted">載入中…</p></div>
+      </div>
+    </div>
+    <div class="vc-actions">
+      <span id="wlMsg" class="small muted"></span>
+      <span class="spacer"></span>
+      <button class="btn primary" id="wlSave">儲存白名單</button>
+    </div>
+  </section>
+
+  <section data-page="chat" class="card" id="botTestCard">
     <div class="card-head">
       <div>
         <h2>測試 Bot</h2>
@@ -507,7 +625,7 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
     <div class="small muted" id="botTestRecent" style="margin-top:8px">最近 QQ 錯誤：讀取中…</div>
   </section>
 
-  <section class="card" id="behaviorCard">
+  <section data-page="chat" class="card" id="behaviorCard">
     <div class="card-head">
       <div>
         <h2>按群／按人設定（人設・回覆頻率）</h2>
@@ -523,7 +641,7 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
     <pre class="mw-result" id="behaviorResult" style="min-height:32px;margin-top:10px">—</pre>
   </section>
 
-  <section class="card" id="mediaCard">
+  <section data-page="media" class="card" id="mediaCard">
     <div class="card-head">
       <div>
         <h2>圖片 / Pixiv</h2>
@@ -543,12 +661,17 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
     <div class="tester-row" style="grid-template-columns: 1fr 1fr;">
       <input type="password" id="mediaSauceKey" placeholder="SauceNAO API Key（以圖搜圖用）" autocomplete="off">
       <input type="password" id="mediaVisionKey" placeholder="Google Cloud Vision API Key（可選，全網搜圖）" autocomplete="off">
+      <input type="password" id="mediaTavilyKey" placeholder="Tavily API Key（bot 上網搜尋，免費每月 1000 次）" autocomplete="off">
+      <input type="password" id="mediaHasdataKey" placeholder="HasData API Key（搜尋備援，免費約每月 100 次）" autocomplete="off">
     </div>
+    <div class="small muted" id="searchKeyNote"></div>
     <div class="small muted" id="mediaKeyNote">讀取中…</div>
     <div class="media-save-row">
       <button class="btn" id="mediaSaveKeys">儲存 API Key</button>
       <button class="btn linkbtn" id="mediaClearSauce">清除 SauceNAO key</button>
       <button class="btn linkbtn" id="mediaClearVision">清除 Google Vision key</button>
+      <button class="btn linkbtn" id="mediaClearTavily">清除 Tavily key</button>
+      <button class="btn linkbtn" id="mediaClearHasdata">清除 HasData key</button>
     </div>
 
     <h3 class="media-sub">Pixiv 登入（喺你自己嘅瀏覽器登入，唔使畀密碼 AI）</h3>
@@ -579,7 +702,99 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
     <pre class="mw-result" id="mediaSearchResult" style="min-height:44px">選擇圖片或貼網址，再撳「以圖搜圖」。（會同時查 SauceNAO、trace.moe，有 Google Vision key 就加全網）</pre>
   </section>
 
-  <section class="card">
+  <section class="card" data-page="media">
+    <div class="card-head">
+      <h2>AI 畫圖（ComfyUI）</h2>
+      <span class="pill" id="comfyPill">檢查中…</span>
+    </div>
+    <p class="desc">本機 ComfyUI（<code>E:\AItools\comfyui</code>）。上傳人設圖（可多張，最多 4）或填 Pixiv 作品 id／搜尋詞當參考，再寫描述。QQ 群友用 <code>comfy_draw</code> 工具同樣走呢條路；同一時間只畫一張。只畫明確成年嘅虛構角色。</p>
+    <div class="tester-row url-row" style="grid-template-columns:auto auto auto minmax(0,1fr);">
+      <button class="btn" id="comfyStartBtn">啟動 ComfyUI</button>
+      <button class="btn" id="comfyStopBtn">停止</button>
+      <button class="btn" id="comfyRefreshBtn">刷新狀態</button>
+      <span id="comfyStatusText" class="desc" style="margin:0"></span>
+    </div>
+    <div class="tester-row url-row" style="grid-template-columns:auto minmax(0,1fr);">
+      <input type="file" id="comfyFiles" accept="image/*" multiple>
+      <input type="text" id="comfyPrompt" placeholder="描述（英文較穩），例：sitting in a cafe by a rainy window, smiling" autocomplete="off">
+    </div>
+    <div class="tester-row url-row" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+      <input type="text" id="comfyPixivId" placeholder="Pixiv 作品 id（可選）" autocomplete="off">
+      <input type="text" id="comfyPixivQuery" placeholder="Pixiv 搜尋詞，多角色用「、」分隔（例：芙寧娜、流螢）" autocomplete="off">
+      <select id="comfyMode"><option value="auto">模式：自動</option><option value="qwen_edit">Qwen 編輯（人設圖）</option><option value="sdxl">SDXL 成人向（r18）</option><option value="z_image">Z-Image（純文字）</option></select>
+      <select id="comfyAspect"><option value="3:4">3:4</option><option value="1:1">1:1</option><option value="4:3">4:3</option><option value="9:16">9:16</option><option value="16:9">16:9</option></select>
+    </div>
+    <div class="tester-row url-row" style="grid-template-columns:auto auto minmax(0,1fr);">
+      <select id="comfyRating"><option value="r17">R17（SFW／擦邊）</option><option value="r18">R18（成人向）</option></select>
+      <button class="btn primary" id="comfyGoBtn">開始畫圖</button>
+      <span id="comfyMsg" class="desc" style="margin:0"></span>
+    </div>
+    <img id="comfyResult" alt="" style="display:none;max-width:100%;max-height:640px;border-radius:8px;margin-top:8px">
+    <h3 class="media-sub">畫圖隊列（QQ 同控制台）</h3>
+    <div id="comfyJobs" class="cj-list"><p class="small muted">載入中…</p></div>
+  </section>
+
+  <section class="card" data-page="media">
+    <div class="card-head">
+      <h2>語音聲線（TTS）</h2>
+      <span class="pill" id="voicePill">載入中…</span>
+    </div>
+    <p class="desc">小愛用 <code>voice_say</code> 把文字轉成 QQ 語音。聲線可用 <b>Edge-TTS</b>（現成粵／普／日／英）或 <b>GPT-SoVITS</b>（用 3–10 秒參考音檔克隆角色聲，例如鳴潮愛彌斯）。改完撳「儲存」即生效。</p>
+
+    <div class="vc-bar">
+      <label class="vc-switch"><input type="checkbox" id="voiceEnabled"><span>啟用語音</span></label>
+      <div class="field vc-field"><label>預設聲線</label><select id="voiceDefault"></select></div>
+      <div class="vc-sovits">
+        <span class="pill" id="sovitsPill">GPT-SoVITS 檢查中…</span>
+        <button class="btn small" id="sovitsStart">啟動</button>
+        <button class="btn small ghost" id="sovitsStop">停止</button>
+      </div>
+    </div>
+    <details class="vc-adv">
+      <summary>進階：GPT-SoVITS 位址</summary>
+      <input type="text" id="voiceSovitsUrl" placeholder="預設 http://127.0.0.1:9880" autocomplete="off">
+      <p class="desc">用克隆聲線時會自動啟動（首次約 1 分鐘）；失敗時改用 Edge 後備聲線。</p>
+    </details>
+
+    <h3 class="media-sub">聲線清單</h3>
+    <div id="voiceList" class="vc-list"></div>
+    <div class="vc-actions">
+      <button class="btn" id="voiceAddEdge">＋ Edge 聲線</button>
+      <button class="btn" id="voiceAddSovits">＋ 克隆聲線</button>
+      <span class="spacer"></span>
+      <span id="voiceMsg" class="small muted"></span>
+      <button class="btn primary" id="voiceSave">儲存</button>
+    </div>
+
+    <h3 class="media-sub">找角色聲線（HuggingFace）</h3>
+    <p class="desc">輸入角色名，搜尋公開的角色語音資料集；選一個資料集後會列出幾句（附文字稿）可以試聽，按「用這句建立聲線」就會下載、轉成 3–10 秒的參考音檔並加入上面的聲線清單（GPT-SoVITS 克隆）。音檔只存在本機 <code>voice-refs/</code>，不會進 GitHub。涵蓋原神、崩壞：星穹鐵道、絕區零、鳴潮、明日方舟（中英文角色名都可以）。「成品模型」是別人訓練好的 GPT-SoVITS 模型，效果通常比一句參考音檔好，但要先載入（約 300MB），只收 HuggingFace 安全掃描乾淨的。<b>請先看授權欄位，自行判斷能否使用</b>。</p>
+    <div class="vc-test" style="grid-template-columns:minmax(0,1fr) auto auto auto">
+      <input type="text" id="huntQuery" placeholder="角色名，例：流螢、Furina、Aemeath、Raiden Shogun" autocomplete="off">
+      <select id="huntMode" title="找什麼"><option value="dataset">語音資料集（一句參考音檔）</option><option value="model">成品模型（GPT-SoVITS）</option></select>
+      <select id="huntLang" title="只列這個語言的台詞"><option value="zh">中文</option><option value="ja">日文</option><option value="en">英文</option><option value="ko">韓文</option></select>
+      <button class="btn" id="huntSearch">搜尋</button>
+    </div>
+    <div id="huntMsg" class="small muted"></div>
+    <div id="huntResults" class="vc-list"></div>
+    <div id="huntClips" class="vc-list"></div>
+
+    <h3 class="media-sub">試聽</h3>
+    <div class="vc-test">
+      <input type="text" id="voiceTestText" value="你好，我係小愛，今日天氣好好呀。" autocomplete="off">
+      <select id="voiceTestVoice"></select>
+      <button class="btn" id="voiceTestBtn">▶ 試聽</button>
+    </div>
+    <audio id="voiceAudio" controls class="vc-audio" style="display:none"></audio>
+
+    <h3 class="media-sub">按群／按人設定</h3>
+    <div id="voiceConvList" class="vc-list"></div>
+    <div class="vc-test">
+      <input type="text" id="voiceConvKey" placeholder="group:群號 或 private:QQ號" autocomplete="off">
+      <button class="btn" id="voiceConvAdd">加入</button>
+    </div>
+  </section>
+
+  <section class="card" data-page="model">
     <div class="card-head">
       <div>
         <h2>模型 / 計費 provider</h2>
@@ -624,22 +839,41 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
         <button class="linkbtn hidden" id="resetModel">還原未儲存變更</button>
       </div>
     </div>
+
+    <h3 class="media-sub">備用模型（主模型不可用時自動切換）</h3>
+    <p class="desc">主模型選不上，或回合出現「不可用／限流／逾時／5xx／憑據失效」一類錯誤時，bridge 會依序切到下面的備用模型；停留一段時間後自動試回主模型。內容審查類錯誤不會切換。</p>
+    <div class="fb-status" id="fbStatus"></div>
+    <div id="fbList" class="vc-list"></div>
+    <div class="vc-actions">
+      <button class="btn" id="fbAdd">＋ 加備用模型</button>
+      <label class="small muted" style="display:inline-flex;align-items:center;gap:6px">停留
+        <input type="number" id="fbRetry" min="1" max="1440" value="10" style="width:76px"> 分鐘後試回主模型</label>
+      <span class="spacer"></span>
+      <span id="fbMsg" class="small muted"></span>
+      <button class="btn primary" id="fbSave">儲存備用模型</button>
+    </div>
   </section>
 
-  <section class="card">
+  <section class="card" data-page="embed">
     <div class="card-head">
       <div>
         <h2>整合檢視</h2>
-        <p class="desc">直接在同一頁看 qq-bridge 控制台與 SnowLuma WebUI。上游都有 <code>X-Frame-Options: DENY</code>，所以這裡走本機代理（3201 / 3202）只改框限制，功能與原站相同。</p>
       </div>
       <div class="embed-actions">
         <button class="btn small" id="embedReload">↻ 重載</button>
         <a id="embedOpen" href="#" target="_blank" rel="noopener">開新分頁 ↗</a>
       </div>
     </div>
-    <div class="tabs" id="embedTabs">
+    <div class="tabs" id="embedTabs" style="display:none">
       <button data-embed="bridge" class="active">qq-bridge 控制台</button>
       <button data-embed="snowluma">SnowLuma WebUI</button>
+    </div>
+    <div class="sl-auth" id="slAuthBar" style="display:none">
+      <span class="pill" id="slAuthPill">自動登入：檢查中…</span>
+      <input type="password" id="slAuthPw" placeholder="SnowLuma WebUI 密碼（只存本機，用來自動登入）" autocomplete="new-password">
+      <button class="btn small primary" id="slAuthSave">儲存並自動登入</button>
+      <button class="btn small ghost" id="slAuthClear">清除密碼</button>
+      <span class="small muted" id="slAuthMsg"></span>
     </div>
     <div class="embed-wrap">
       <iframe id="embedFrame" title="嵌入檢視" src="about:blank" referrerpolicy="no-referrer"></iframe>
@@ -650,7 +884,7 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
     <div class="embed-foot" id="embedFoot"></div>
   </section>
 
-  <section class="card">
+  <section class="card" data-page="logs">
     <div class="card-head">
       <div>
         <h2>即時日誌</h2>
@@ -1169,7 +1403,7 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
     bits.push(status && status.recentError ? ('最近 QQ 錯誤：' + status.recentError) : '最近 QQ 錯誤：暫無');
     if (status && status.wake951) {
       const w = status.wake951;
-      bits.push('主群喚醒：' + (w.mode === 'active' ? '活躍' : '潛水')
+      bits.push('951 喚醒：' + (w.mode === 'active' ? '活躍' : '潛水')
         + (w.anyMessage ? '（不用 @）' : '')
         + (w.confirmedBy ? ' · ' + w.confirmedBy : ''));
     }
@@ -1296,7 +1530,18 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
     }).join('') : '<div class="small muted">Allowlist 沒有私聊對象</div>';
     $('#mediaR18Forward').checked = cfg.r18Forward !== false;
     $('#mediaSauceKey').placeholder = cfg.hasSauce ? ('SauceNAO key 已設定 ' + cfg.maskedSauce + '（輸入新 key 可覆蓋）') : 'SauceNAO API Key（未設定）';
-    $('#mediaVisionKey').placeholder = cfg.hasVision ? ('Google Vision key 已設定 ' + cfg.maskedVision + '（輸入新 key 可覆蓋）') : 'Google Cloud Vision API Key（可選，未設定）';
+  $('#mediaTavilyKey').placeholder = cfg.hasTavily ? ('Tavily key 已設定 ' + cfg.maskedTavily + '（輸入新 key 可覆蓋）') : 'Tavily API Key（bot 上網搜尋，免費每月 1000 次）';
+  $('#mediaHasdataKey').placeholder = cfg.hasHasdata ? ('HasData key 已設定 ' + cfg.maskedHasdata + '（輸入新 key 可覆蓋）') : 'HasData API Key（搜尋備援，免費約每月 100 次）';
+  (function () {
+    const ss = cfg.searchStatus || {};
+    const line = (name, label, has) => {
+      if (!has) return label + '：未設定';
+      const s = ss[name];
+      return label + '：' + (s && s.exhaustedUntil ? '本月額度已用完，' + new Date(s.exhaustedUntil).toLocaleDateString('zh-TW') + ' 起恢復（期間自動跳過）' : '可用');
+    };
+    $('#searchKeyNote').textContent = '搜尋順序：Tavily → HasData → DeepSeek → Bing。　' + line('tavily', 'Tavily', cfg.hasTavily) + '　｜　' + line('hasdata', 'HasData', cfg.hasHasdata);
+  })();
+  $('#mediaVisionKey').placeholder = cfg.hasVision ? ('Google Vision key 已設定 ' + cfg.maskedVision + '（輸入新 key 可覆蓋）') : 'Google Cloud Vision API Key（可選，未設定）';
     $('#mediaKeyNote').textContent = 'SauceNAO：' + (cfg.hasSauce ? '已設定' : '未設定')
       + '　｜　Google Vision：' + (cfg.hasVision ? '已設定（全網搜圖）' : '未設定（只用 SauceNAO＋trace.moe）')
       + (cfg.imageToolsReady ? '' : '　⚠ image-tools 未安裝齊全');
@@ -1345,12 +1590,15 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
       const vk = $('#mediaVisionKey').value.trim();
       if (sk) body.sauceNaoApiKey = sk;
       if (vk) body.googleVisionApiKey = vk;
-      if (!sk && !vk) { mediaMsg('請先輸入 API key。', 'err'); return; }
+      const tk = $('#mediaTavilyKey').value.trim(), hk = $('#mediaHasdataKey').value.trim();
+      if (tk) body.tavilyApiKey = tk;
+      if (hk) body.hasdataApiKey = hk;
+      if (!sk && !vk && !$('#mediaTavilyKey').value.trim() && !$('#mediaHasdataKey').value.trim()) { mediaMsg('請先輸入 API key。', 'err'); return; }
     }
     try {
       const cfg = await mediaApi('/api/media/secrets', body);
       $('#mediaSauceKey').value = '';
-      $('#mediaVisionKey').value = '';
+      $('#mediaVisionKey').value = ''; $('#mediaTavilyKey').value = ''; $('#mediaHasdataKey').value = '';
       renderMediaConfig(cfg);
       mediaMsg(clear === 'sauce' ? '已清除 SauceNAO key。' : clear === 'vision' ? '已清除 Google Vision key。' : '✅ API key 已儲存（只留喺本機）。', 'ok');
     } catch (e) { mediaMsg('儲存 API key 失敗：' + e.message, 'err'); }
@@ -1358,6 +1606,8 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
   $('#mediaSaveKeys').addEventListener('click', () => saveMediaKeys(null));
   $('#mediaClearSauce').addEventListener('click', () => saveMediaKeys('sauce'));
   $('#mediaClearVision').addEventListener('click', () => saveMediaKeys('vision'));
+  $('#mediaClearTavily').addEventListener('click', () => saveMediaKeys('tavily'));
+  $('#mediaClearHasdata').addEventListener('click', () => saveMediaKeys('hasdata'));
   $('#pixivStartBtn').addEventListener('click', async () => {
     try {
       const d = await mediaApi('/api/pixiv/login/start', {});
@@ -1470,6 +1720,77 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
       $('#mediaSearchBtn').classList.remove('busy');
     }
   });
+  /* ---------------- 按群／按人設定（人設・回覆頻率） ---------------- */
+  const comfyFileB64 = [];
+  async function comfyStatus() {
+    try {
+      const d = await (await fetch('/api/comfy/status')).json();
+      const pill = $('#comfyPill');
+      pill.textContent = d.up ? '運行中' : '未啟動';
+      pill.className = 'pill ' + (d.up ? 'ok' : 'warn');
+      $('#comfyStatusText').textContent = d.up ? ('排隊：執行 ' + (d.queue?.running ?? 0) + ' / 等待 ' + (d.queue?.pending ?? 0)) : '畫圖時會自動啟動';
+    } catch (e) { $('#comfyPill').textContent = '查詢失敗'; }
+  }
+  $('#comfyRefreshBtn').addEventListener('click', comfyStatus);
+  $('#comfyStartBtn').addEventListener('click', async () => {
+    $('#comfyStatusText').textContent = '啟動中…';
+    await fetch('/api/comfy/start', { method: 'POST' }); comfyStatus();
+  });
+  $('#comfyStopBtn').addEventListener('click', async () => {
+    await fetch('/api/comfy/stop', { method: 'POST' }); setTimeout(comfyStatus, 1500);
+  });
+  $('#comfyFiles').addEventListener('change', async () => {
+    comfyFileB64.length = 0;
+    for (const f of [...$('#comfyFiles').files].slice(0, 4)) {
+      comfyFileB64.push(await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.readAsDataURL(f); }));
+    }
+    $('#comfyMsg').textContent = '已選 ' + comfyFileB64.length + ' 張參考圖';
+  });
+  let comfyBusy = false;
+  $('#comfyGoBtn').addEventListener('click', async () => {
+    if (comfyBusy) return;
+    const prompt = $('#comfyPrompt').value.trim();
+    if (prompt.length < 3) { $('#comfyMsg').textContent = '請先寫描述'; return; }
+    comfyBusy = true; $('#comfyGoBtn').disabled = true;
+    $('#comfyMsg').textContent = '生成中…（約 20–90 秒，首次要載入模型）'; setTimeout(comfyJobs, 1500);
+    $('#comfyResult').style.display = 'none';
+    try {
+      const d = await mediaApi('/api/comfy/generate', {
+        prompt, images: comfyFileB64, mode: $('#comfyMode').value, aspect: $('#comfyAspect').value,
+        rating: $('#comfyRating').value, pixivId: $('#comfyPixivId').value.trim(), pixivQuery: $('#comfyPixivQuery').value.trim(),
+      });
+      if (d.success) {
+        const img = $('#comfyResult'); img.src = 'data:' + d.mimeType + ';base64,' + d.imageBase64; img.style.display = 'block';
+        $('#comfyMsg').textContent = '完成：' + d.info.mode + '，' + d.info.seconds + 's，seed ' + d.info.seed + (d.info.pixivLink ? '，參考 ' + d.info.pixivLink : '');
+      } else $('#comfyMsg').textContent = '失敗：' + (d.text || '未知');
+    } catch (e) { $('#comfyMsg').textContent = '失敗：' + e.message; }
+    finally { comfyBusy = false; $('#comfyGoBtn').disabled = false; comfyStatus(); }
+  });
+  comfyStatus(); setInterval(comfyStatus, 20000);
+  const CJ_STATE = { queued: ['排隊中', 'warn'], fetching: ['搵參考圖', 'warn'], running: ['畫緊', 'ok'], done: ['完成', 'plain'], failed: ['失敗', 'off'], lost: ['已中斷', 'off'] };
+  const cjEsc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function cjAgo(t) {
+    const s = Math.max(0, Math.round(Date.now() / 1000 - Number(t || 0)));
+    return s < 60 ? s + ' 秒前' : s < 3600 ? Math.round(s / 60) + ' 分鐘前' : Math.round(s / 3600) + ' 小時前';
+  }
+  async function comfyJobs() {
+    try {
+      const d = await (await fetch('/api/comfy/jobs')).json();
+      const jobs = d.jobs || [];
+      const active = jobs.filter((j) => ['queued', 'fetching', 'running'].includes(j.state)).length;
+      const head = `<p class="small muted">ComfyUI ${d.up ? '運行中' : '未啟動'}${d.queue ? ` · 執行 ${d.queue.running} / 等待 ${d.queue.pending}` : ''} · 進行中 ${active} 張</p>`;
+      $('#comfyJobs').innerHTML = head + (jobs.length ? jobs.map((j) => {
+        const [label, tone] = CJ_STATE[j.state] || [j.state, 'plain'];
+        const info = j.info ? ` · ${cjEsc(j.info.mode)} ${cjEsc(j.info.seconds)}s` : '';
+        const refs = (j.refs || []).length ? ' · 參考：' + cjEsc((j.refs || []).join('、')) : '';
+        return `<div class="cj-item"><span class="chip ${tone}">${label}</span>
+          <span class="cj-main"><b>${cjEsc(j.source === 'web' ? '控制台' : j.key)}</b> <span class="small muted">${cjEsc(j.rating || '').toUpperCase()}${info}${refs}</span><br>
+          <span class="small">${cjEsc(j.prompt || '')}</span>${j.error ? `<br><span class="small err-text">${cjEsc(j.error)}</span>` : ''}</span>
+          <span class="small muted">${cjAgo(j.created)}</span></div>`;
+      }).join('') : '<p class="small muted">暫時未有畫圖紀錄。</p>');
+    } catch (e) { $('#comfyJobs').innerHTML = '<p class="small err-text">讀取隊列失敗</p>'; }
+  }
+  comfyJobs(); setInterval(comfyJobs, 5000);
   /* ---------------- 按群／按人設定（人設・回覆頻率） ---------------- */
   let behaviorConfig = null;
   const BEHAVIOR_LIMIT_FIELDS = [
@@ -1620,6 +1941,7 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
   };
 
   function updateEmbed(st) {
+    if (UI.page && UI.page !== 'embed') return;
     const conf = EMBED[UI.embedTab];
     if (!conf) return;
     const sv = st.services[conf.stateKey];
@@ -1809,6 +2131,465 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:14px 0 0;line
   refresh();
   loadLogs(true);
   loadPlugins();
+  /* ---------------- 語音聲線 ---------------- */
+  let voiceCfg = null, edgeVoices = [];
+  const escH = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function voiceOptions(sel, withBlank) {
+    return (withBlank ? '<option value="">（預設）</option>' : '') + voiceCfg.voices.map((v) => `<option value="${escH(v.id)}"${v.id === sel ? ' selected' : ''}>${escH(v.label)}</option>`).join('');
+  }
+  function edgeOptions(sel) {
+    const list = edgeVoices.length ? edgeVoices : [{ name: sel, gender: '', locale: '' }];
+    return list.map((e) => `<option value="${escH(e.name)}"${e.name === sel ? ' selected' : ''}>${escH(e.name)} ${escH(e.gender)}</option>`).join('');
+  }
+  function renderVoice() {
+    const c = voiceCfg;
+    $('#voiceEnabled').checked = c.enabled !== false;
+    $('#voiceSovitsUrl').value = c.gptSovitsUrl || '';
+    $('#voiceDefault').innerHTML = voiceOptions(c.defaultVoice, false);
+    $('#voiceTestVoice').innerHTML = voiceOptions(c.defaultVoice, false);
+    $('#voicePill').textContent = c.enabled !== false ? ('已啟用 · ' + c.voices.length + ' 個聲線') : '已關閉';
+    $('#voicePill').className = 'pill ' + (c.enabled !== false ? 'ok' : 'warn');
+    $('#voiceList').innerHTML = c.voices.map((v, i) => {
+      const sov = v.engine === 'gptsovits';
+      const isDef = v.id === c.defaultVoice;
+      return `
+      <div class="vc-item${isDef ? ' is-default' : ''}" data-i="${i}">
+        <div class="vc-item-head">
+          <span class="chip ${sov ? 'warn' : 'ok'}">${sov ? 'GPT-SoVITS 克隆' : 'Edge-TTS'}</span>
+          ${isDef ? '<span class="chip plain">預設</span>' : ''}
+          <span class="spacer"></span>
+          <button class="btn small ghost" data-del="${i}">刪除</button>
+        </div>
+        <div class="vc-grid">
+          <div class="field vc-name"><label>名稱</label><input type="text" data-f="label" value="${escH(v.label)}"></div>
+          <div class="field"><label>ID（英數）</label><input type="text" data-f="id" value="${escH(v.id)}"></div>
+          ${sov
+            ? `<div class="field" style="grid-column:span 5"><label>參考音檔（放 voice-refs/ 或填完整路徑，3–10 秒）</label><input type="text" data-f="refAudio" value="${escH(v.refAudio)}"></div>
+               <div class="field" style="grid-column:1 / -1"><label>參考音檔內容文字</label><input type="text" data-f="refText" value="${escH(v.refText)}"></div>`
+            : `<div class="field" style="grid-column:span 3"><label>Edge 聲線</label><select data-f="edgeVoice">${edgeOptions(v.edgeVoice)}</select></div>
+               <div class="field"><label>語速 %</label><input type="number" data-f="rate" value="${v.rate || 0}" min="-50" max="100"></div>
+               <div class="field"><label>音調 Hz</label><input type="number" data-f="pitch" value="${v.pitch || 0}" min="-50" max="50"></div>`}
+        </div>
+      </div>`;
+    }).join('');
+    const per = c.perConversation || {};
+    $('#voiceConvList').innerHTML = Object.keys(per).map((k) => `
+      <div class="vc-conv" data-k="${escH(k)}">
+        <code>${escH(k)}</code>
+        <label class="vc-switch"><input type="checkbox" data-c="enabled" ${per[k].enabled === false ? '' : 'checked'}><span>允許語音</span></label>
+        <select data-c="voice">${voiceOptions(per[k].voice, true)}</select>
+        <button class="btn small ghost" data-cdel="${escH(k)}">移除</button>
+      </div>`).join('') || '<p class="small muted">未有按群／按人覆寫，全部用預設聲線。</p>';
+  }
+  function collectVoice() {
+    const c = voiceCfg;
+    c.enabled = $('#voiceEnabled').checked;
+    c.gptSovitsUrl = $('#voiceSovitsUrl').value.trim();
+    document.querySelectorAll('#voiceList [data-i]').forEach((row) => {
+      const v = c.voices[Number(row.dataset.i)];
+      row.querySelectorAll('[data-f]').forEach((el) => { v[el.dataset.f] = el.type === 'number' ? Number(el.value || 0) : el.value; });
+    });
+    c.defaultVoice = $('#voiceDefault').value;
+    document.querySelectorAll('#voiceConvList [data-k]').forEach((row) => {
+      const k = row.dataset.k;
+      c.perConversation[k] = { enabled: row.querySelector('[data-c=enabled]').checked, voice: row.querySelector('[data-c=voice]').value };
+    });
+  }
+  async function loadVoice() {
+    try {
+      voiceCfg = (await (await fetch('/api/voice/config')).json()).config;
+      renderVoice();
+      const d = await (await fetch('/api/voice/edge-voices')).json();
+      if (d.ok) { edgeVoices = d.voices; renderVoice(); }
+    } catch (e) { $('#voicePill').textContent = '載入失敗'; }
+  }
+  $('#voiceList').addEventListener('click', (e) => {
+    const i = e.target.dataset?.del; if (i === undefined) return;
+    collectVoice(); voiceCfg.voices.splice(Number(i), 1);
+    if (!voiceCfg.voices.find((v) => v.id === voiceCfg.defaultVoice)) voiceCfg.defaultVoice = voiceCfg.voices[0]?.id || '';
+    renderVoice();
+  });
+  $('#voiceConvList').addEventListener('click', (e) => {
+    const k = e.target.dataset?.cdel; if (!k) return;
+    collectVoice(); delete voiceCfg.perConversation[k]; renderVoice();
+  });
+  $('#voiceConvAdd').addEventListener('click', () => {
+    const k = $('#voiceConvKey').value.trim();
+    if (!/^(group|private):\d+$/.test(k)) { $('#voiceMsg').textContent = '格式應為 group:群號 或 private:QQ號'; return; }
+    collectVoice(); voiceCfg.perConversation[k] = { enabled: true, voice: '' }; $('#voiceConvKey').value = ''; renderVoice();
+  });
+  $('#voiceAddEdge').addEventListener('click', () => {
+    collectVoice(); voiceCfg.voices.push({ id: 'voice' + (voiceCfg.voices.length + 1), label: '新聲線', engine: 'edge', edgeVoice: 'zh-HK-HiuGaaiNeural', rate: 0, pitch: 0 }); renderVoice();
+  });
+  $('#voiceAddSovits').addEventListener('click', () => {
+    collectVoice(); voiceCfg.voices.push({ id: 'sovits' + (voiceCfg.voices.length + 1), label: '克隆聲線', engine: 'gptsovits', refAudio: '', refText: '', refLang: 'zh', textLang: 'zh', rate: 0, pitch: 0 }); renderVoice();
+  });
+  $('#voiceSave').addEventListener('click', async () => {
+    collectVoice();
+    const d = await mediaApi('/api/voice/config', voiceCfg);
+    if (d.ok) { voiceCfg = d.config; renderVoice(); $('#voiceMsg').textContent = '已儲存'; } else $('#voiceMsg').textContent = '儲存失敗：' + (d.error || '');
+  });
+  $('#voiceTestBtn').addEventListener('click', async () => {
+    collectVoice();
+    const v = voiceCfg.voices.find((x) => x.id === $('#voiceTestVoice').value);
+    $('#voiceMsg').textContent = '合成中…';
+    const d = await mediaApi('/api/voice/test', { text: $('#voiceTestText').value, voice: v, gptSovitsUrl: voiceCfg.gptSovitsUrl });
+    if (d.success) {
+      const a = $('#voiceAudio'); a.src = 'data:audio/' + (d.ext === 'wav' ? 'wav' : 'mpeg') + ';base64,' + d.audioBase64; a.style.display = 'block'; a.play().catch(() => {});
+      $('#voiceMsg').textContent = '';
+    } else $('#voiceMsg').textContent = '失敗：' + (d.text || '');
+  });
+  loadVoice();
+  async function sovitsStatus() {
+    try {
+      const d = await (await fetch('/api/voice/sovits')).json();
+      $('#sovitsPill').textContent = 'GPT-SoVITS ' + (d.up ? '運行中' : '未啟動');
+      $('#sovitsPill').className = 'pill ' + (d.up ? 'ok' : 'warn');
+    } catch { $('#sovitsPill').textContent = 'GPT-SoVITS 查詢失敗'; }
+  }
+  $('#sovitsStart').addEventListener('click', async () => { $('#sovitsPill').textContent = '啟動中…（約 1 分鐘）'; await fetch('/api/voice/sovits/start', { method: 'POST' }); sovitsStatus(); });
+  $('#sovitsStop').addEventListener('click', async () => { await fetch('/api/voice/sovits/stop', { method: 'POST' }); setTimeout(sovitsStatus, 1500); });
+  sovitsStatus(); setInterval(sovitsStatus, 30000);
+
+  /* ---------------- 分頁 / 折疊 ---------------- */
+  const PAGE_KEY = 'qqbot.page', COLLAPSE_KEY = 'qqbot.collapsed';
+  const collapsedSet = new Set((() => { try { return JSON.parse(localStorage.getItem(COLLAPSE_KEY) || '[]'); } catch { return []; } })());
+  function cardKey(sec) { return (sec.id || (sec.querySelector('h2') || {}).textContent || '').trim(); }
+  function saveCollapsed() { try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify([...collapsedSet])); } catch {} }
+  $$('section.card[data-page]').forEach((sec) => {
+    const head = sec.querySelector(':scope > .card-head');
+    if (!head || sec.classList.contains('toolbar')) return;
+    sec.classList.add('collapsible');
+    const key = cardKey(sec);
+    if (collapsedSet.has(key)) sec.classList.add('collapsed');
+    head.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, input, select, textarea')) return;
+      sec.classList.toggle('collapsed');
+      if (sec.classList.contains('collapsed')) collapsedSet.add(key); else collapsedSet.delete(key);
+      saveCollapsed();
+    });
+  });
+  function setAllCollapsed(flag) {
+    $$('section.card.collapsible[data-page]').forEach((sec) => {
+      if (sec.classList.contains('page-hidden')) return;
+      sec.classList.toggle('collapsed', flag);
+      const key = cardKey(sec);
+      if (flag) collapsedSet.add(key); else collapsedSet.delete(key);
+    });
+    saveCollapsed();
+  }
+  $('#collapseAll').addEventListener('click', () => setAllCollapsed(true));
+  $('#expandAll').addEventListener('click', () => setAllCollapsed(false));
+
+  function showPage(nav) {
+    const valid = ['overview', 'chat', 'media', 'model', 'plugins', 'bridge', 'snowluma', 'logs'];
+    if (!valid.includes(nav)) nav = 'overview';
+    const page = (nav === 'bridge' || nav === 'snowluma') ? 'embed' : nav;
+    UI.page = page;
+    try { localStorage.setItem(PAGE_KEY, nav); } catch {}
+    $$('#pageNav button[data-nav]').forEach((b) => b.classList.toggle('active', b.dataset.nav === nav));
+    $$('[data-page]').forEach((el) => el.classList.toggle('page-hidden', el.dataset.page !== page));
+    if (page === 'embed') {
+      UI.embedTab = nav;
+      UI.embedKey = '';
+      $$('#embedTabs button').forEach((b) => b.classList.toggle('active', b.dataset.embed === nav));
+      $('#slAuthBar').style.display = nav === 'snowluma' ? 'flex' : 'none';
+      if (nav === 'snowluma') loadSlAuth();
+      if (UI.status) updateEmbed(UI.status);
+    }
+    if (page === 'chat' && !WL.loaded) loadContacts();
+    if (page === 'model') { if (!FB.loaded) loadFb(); else loadFb(); }
+    if (page === 'logs') { try { loadLogs(true); } catch (e) {} }
+  }
+  $$('#pageNav button[data-nav]').forEach((b) => b.addEventListener('click', () => showPage(b.dataset.nav)));
+
+  /* ---------------- SnowLuma 自動登入 ---------------- */
+  async function loadSlAuth() {
+    try {
+      const d = await api('/api/snowluma/auth');
+      const pill = $('#slAuthPill');
+      pill.textContent = d.configured ? (d.loggedIn ? '自動登入：已登入' : '自動登入：已設定密碼') : '自動登入：未設定';
+      pill.className = 'pill ' + (d.configured ? (d.loggedIn ? 'ok' : 'warn') : 'warn');
+      $('#slAuthMsg').textContent = d.lastError || '';
+    } catch (e) { $('#slAuthMsg').textContent = '讀取失敗：' + e.message; }
+  }
+  $('#slAuthSave').addEventListener('click', async () => {
+    const pw = $('#slAuthPw').value;
+    if (!pw) { $('#slAuthMsg').textContent = '請輸入密碼'; return; }
+    $('#slAuthMsg').textContent = '登入中…';
+    try {
+      const d = await api('/api/snowluma/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: pw }) });
+      $('#slAuthPw').value = '';
+      $('#slAuthMsg').textContent = '已儲存，重新載入 SnowLuma…';
+      await loadSlAuth();
+      UI.embedKey = ''; if (UI.status) updateEmbed(UI.status);
+    } catch (e) { $('#slAuthMsg').textContent = e.message; }
+  });
+  $('#slAuthClear').addEventListener('click', async () => {
+    await api('/api/snowluma/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ clear: true }) });
+    $('#slAuthMsg').textContent = '已清除密碼'; loadSlAuth();
+  });
+
+  /* ---------------- 白名單勾選 ---------------- */
+  const WL = { loaded: false, friends: [], groups: [], fSel: new Set(), gSel: new Set(), onlyF: false, onlyG: false, owner: null };
+  function wlRows(kind) {
+    const isG = kind === 'group';
+    const list = isG ? WL.groups : WL.friends, sel = isG ? WL.gSel : WL.fSel;
+    const q = ($(isG ? '#wlGroupSearch' : '#wlFriendSearch').value || '').trim().toLowerCase();
+    const only = isG ? WL.onlyG : WL.onlyF;
+    const known = new Set(list.map((x) => x.id));
+    const ghosts = [...sel].filter((id) => !known.has(id)).map((id) => ({ id, name: '（不在清單內）', ghost: true }));
+    const ordered = [...list, ...ghosts].sort((a, b) => (sel.has(b.id) - sel.has(a.id)));
+    return ordered.filter((x) => (!only || sel.has(x.id)) && (!q || (x.name + ' ' + (x.nick || '') + ' ' + x.id).toLowerCase().includes(q)));
+  }
+  function renderWl() {
+    for (const kind of ['group', 'friend']) {
+      const isG = kind === 'group', sel = isG ? WL.gSel : WL.fSel, rows = wlRows(kind);
+      $(isG ? '#wlGroups' : '#wlFriends').innerHTML = rows.length ? rows.map((x) => `
+        <label class="wl-row${sel.has(x.id) ? ' on' : ''}${x.ghost ? ' ghost' : ''}" data-id="${esc(x.id)}">
+          <input type="checkbox" ${sel.has(x.id) ? 'checked' : ''}>
+          <span class="nm" title="${esc(x.name)}">${esc(x.name)}${x.members ? ` <span class="small muted">· ${x.members} 人</span>` : ''}${x.nick && x.nick !== x.name ? ` <span class="small muted">(${esc(x.nick)})</span>` : ''}</span>
+          <span class="id">${esc(x.id)}</span>
+        </label>`).join('') : '<p class="small muted" style="padding:10px">沒有符合的項目。</p>';
+      $(isG ? '#wlGroupCount' : '#wlFriendCount').textContent = `已勾選 ${sel.size} / 共 ${(isG ? WL.groups : WL.friends).length}`;
+    }
+  }
+  async function loadContacts() {
+    $('#wlMsg').textContent = '讀取中…（好友多時約幾秒）';
+    try {
+      const d = await api('/api/qq/contacts');
+      WL.friends = d.friends; WL.groups = d.groups; WL.owner = d.ownerQQ;
+      WL.fSel = new Set(d.allow.private); WL.gSel = new Set(d.allow.groups);
+      WL.loaded = true;
+      $('#wlMsg').textContent = `已讀取 ${d.groups.length} 個群、${d.friends.length} 位好友` + (d.ownerQQ ? `；管理員 QQ：${d.ownerQQ}` : '');
+      renderWl();
+    } catch (e) { $('#wlMsg').textContent = '讀取失敗：' + e.message + '（SnowLuma 沒連上？）'; }
+  }
+  $('#wlReload').addEventListener('click', loadContacts);
+  ['#wlGroupSearch', '#wlFriendSearch'].forEach((s) => $(s).addEventListener('input', renderWl));
+  $('#wlCard').addEventListener('change', (e) => {
+    const row = e.target.closest('.wl-row'); if (!row) return;
+    const isG = row.parentElement.id === 'wlGroups', sel = isG ? WL.gSel : WL.fSel, id = row.dataset.id;
+    if (e.target.checked) sel.add(id); else sel.delete(id);
+    row.classList.toggle('on', e.target.checked);
+    $(isG ? '#wlGroupCount' : '#wlFriendCount').textContent = `已勾選 ${sel.size} / 共 ${(isG ? WL.groups : WL.friends).length}`;
+  });
+  $('#wlCard').addEventListener('click', (e) => {
+    const a = e.target.dataset && e.target.dataset.wl; if (!a) return;
+    const [kind, op] = a.split('-'), isG = kind === 'group', sel = isG ? WL.gSel : WL.fSel;
+    if (op === 'only') { if (isG) WL.onlyG = !WL.onlyG; else WL.onlyF = !WL.onlyF; }
+    else wlRows(kind).forEach((x) => { if (op === 'all') sel.add(x.id); else sel.delete(x.id); });
+    renderWl();
+  });
+  $('#wlSave').addEventListener('click', async () => {
+    $('#wlMsg').textContent = '儲存中…';
+    try {
+      const d = await api('/api/qq/whitelist', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ private: [...WL.fSel], groups: [...WL.gSel] }) });
+      $('#wlMsg').textContent = `已儲存：群 ${d.allow.groups.length}、好友 ${d.allow.private.length}（立即生效）`;
+      showToast('白名單已更新', 'ok');
+    } catch (e) { $('#wlMsg').textContent = '儲存失敗：' + e.message; }
+  });
+
+
+  /* ---------------- 備用模型 ---------------- */
+  const FB = { list: [], loaded: false };
+  function fbProvOptions(sel) {
+    const provs = (UI.modelData && UI.modelData.providers) || [];
+    return provs.map((p) => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${esc(p.name && p.name !== p.id ? p.name + ' (' + p.id + ')' : p.id)}</option>`).join('');
+  }
+  function fbModelOptions(provId, sel) {
+    const p = ((UI.modelData && UI.modelData.providers) || []).find((x) => x.id === provId);
+    const ms = (p && p.models) || [];
+    const opts = ms.map((m) => `<option value="${esc(m.id)}"${m.id === sel ? ' selected' : ''}>${esc(m.name && m.name !== m.id ? m.name + ' — ' + m.id : m.id)}</option>`);
+    if (sel && !ms.some((m) => m.id === sel)) opts.push(`<option value="${esc(sel)}" selected>${esc(sel)}（不在目前清單）</option>`);
+    return opts.join('');
+  }
+  function renderFb() {
+    $('#fbList').innerHTML = FB.list.length ? FB.list.map((f, i) => `
+      <div class="fb-item" data-i="${i}">
+        <span class="no">備用 ${i + 1}</span>
+        <select data-f="provider">${fbProvOptions(f.provider)}</select>
+        <select data-f="model">${fbModelOptions(f.provider, f.model)}</select>
+        <span style="display:flex;gap:4px">
+          <button class="btn small ghost" data-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button class="btn small ghost" data-del="${i}">移除</button>
+        </span>
+      </div>`).join('') : '<p class="small muted">未設定備用模型（主模型出問題時不會自動切換）。</p>';
+  }
+  function collectFb() {
+    document.querySelectorAll('#fbList .fb-item').forEach((row) => {
+      const f = FB.list[Number(row.dataset.i)];
+      f.provider = row.querySelector('[data-f=provider]').value;
+      f.model = row.querySelector('[data-f=model]').value;
+    });
+  }
+  async function loadFb() {
+    try {
+      const d = await api('/api/model/fallbacks');
+      FB.list = (d.fallbacks || []).map((f) => ({ provider: f.provider, model: f.model }));
+      $('#fbRetry').value = d.retryPrimaryMinutes || 10;
+      const fo = d.failover;
+      $('#fbStatus').innerHTML = fo && fo.activeIndex > 0
+        ? `<span class="chip warn">目前使用備用 ${fo.activeIndex}</span> <b>${esc(fo.provider)} / ${esc(fo.model)}</b> <span class="small muted">· 原因：${esc(fo.reason || '—')}</span>`
+        : `<span class="chip ok">目前使用主模型</span> <b>${esc((d.primary && d.primary.provider) || '?')} / ${esc((d.primary && d.primary.model) || '?')}</b>`;
+      FB.loaded = true;
+      renderFb();
+    } catch (e) { $('#fbStatus').textContent = '讀取失敗：' + e.message; }
+  }
+  $('#fbAdd').addEventListener('click', () => {
+    collectFb();
+    const provs = (UI.modelData && UI.modelData.providers) || [];
+    if (!provs.length) { $('#fbMsg').textContent = '模型目錄未載入'; return; }
+    const prov = provs.find((p) => p.id === 'kiro') ? provs.find((p) => p.id !== 'kiro') || provs[0] : provs[0];
+    FB.list.push({ provider: prov.id, model: (prov.models[0] || {}).id || '' });
+    renderFb();
+  });
+  $('#fbList').addEventListener('change', (e) => {
+    if (e.target.dataset.f !== 'provider') return;
+    const row = e.target.closest('.fb-item'), f = FB.list[Number(row.dataset.i)];
+    collectFb(); f.model = ((((UI.modelData.providers || []).find((p) => p.id === f.provider) || {}).models || [])[0] || {}).id || '';
+    renderFb();
+  });
+  $('#fbList').addEventListener('click', (e) => {
+    const d = e.target.dataset || {};
+    if (d.del !== undefined) { collectFb(); FB.list.splice(Number(d.del), 1); renderFb(); }
+    else if (d.up !== undefined) { collectFb(); const i = Number(d.up); [FB.list[i - 1], FB.list[i]] = [FB.list[i], FB.list[i - 1]]; renderFb(); }
+  });
+  $('#fbSave').addEventListener('click', async () => {
+    collectFb();
+    $('#fbMsg').textContent = '儲存中…';
+    try {
+      const d = await api('/api/model/fallbacks', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fallbacks: FB.list, retryPrimaryMinutes: Number($('#fbRetry').value) || 10 }) });
+      FB.list = d.fallbacks.map((f) => ({ provider: f.provider, model: f.model }));
+      renderFb(); $('#fbMsg').textContent = `已儲存 ${d.fallbacks.length} 個備用模型（立即生效）`;
+      showToast('備用模型已更新', 'ok'); loadFb();
+    } catch (e) { $('#fbMsg').textContent = '儲存失敗：' + e.message; }
+  });
+  setInterval(() => { if (UI.page === 'model') loadFb(); }, 15000);
+
+
+  /* ---------------- 找角色聲線（HuggingFace） ---------------- */
+  const HUNT = { lastQuery: '', dataset: null, clipsData: null, busy: false };
+  const huntEsc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  async function huntApi(path, body) {
+    const r = await fetch('/api/voice/hunt/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || '失敗');
+    return d;
+  }
+  async function huntSearchModels(q) {
+    $('#huntMsg').textContent = '搜尋成品模型中…';
+    try {
+      const d = await huntApi('model-search', { query: q });
+      $('#huntMsg').textContent = d.results.length ? `找到 ${d.results.length} 個模型倉庫` : '沒找到這個角色的成品模型。可以改用「語音資料集」模式，用一句參考音檔克隆。';
+      HUNT.models = d.results;
+      $('#huntResults').innerHTML = d.results.map((x, i) => `
+        <div class="hunt-item">
+          <div><b>${huntEsc(x.id)}</b> ${x.gated ? '<span class="chip off">需授權登入</span>' : ''}
+            <div class="meta">下載 ${x.downloads} · 授權：${huntEsc(x.license)} · 更新 ${huntEsc(x.updated)} · <a href="${huntEsc(x.url)}" target="_blank" rel="noopener">開啟 ↗</a></div></div>
+          <button class="btn small" data-hunt-model="${i}" ${x.gated ? 'disabled' : ''}>檢查並安裝</button>
+        </div>`).join('');
+    } catch (e) { $('#huntMsg').textContent = '搜尋失敗：' + e.message; }
+  }
+  async function huntModelInspect(i) {
+    const m = HUNT.models[i]; HUNT.model = m; $('#huntClips').innerHTML = '';
+    $('#huntMsg').textContent = '檢查中…（' + m.id + '）';
+    try {
+      const d = await huntApi('model-inspect', { repo: m.id });
+      HUNT.modelInfo = d;
+      const sz = (f) => `${f.name}（${Math.round(f.size / 1048576)} MB）`;
+      $('#huntMsg').textContent = d.installable ? '可以安裝。' : '不能安裝：' + d.problems.join('；');
+      $('#huntClips').innerHTML = `<div class="hunt-clip" style="grid-template-columns:1fr auto">
+        <div class="txt"><b>${huntEsc(d.repo)}</b><br>授權：${huntEsc(d.license)} · 安全掃描：${d.scan.done ? (d.scan.issues.length ? '<span class="err-text">有問題</span>' : '乾淨') : '未完成'}<br>
+          GPT：${d.gpt.map(sz).map(huntEsc).join('、') || '—'}<br>SoVITS：${d.sovits.map(sz).map(huntEsc).join('、') || '—'}<br>
+          <span class="small muted">${huntEsc(d.readme)}</span><br>
+          ${d.problems.length ? '<span class="small muted">注意：' + d.problems.map(huntEsc).join('；') + '</span>' : ''}</div>
+        <div class="acts">${d.installable ? '<button class="btn small primary" data-hunt-install="1">下載並安裝</button>' : ''}</div></div>`;
+    } catch (e) { $('#huntMsg').textContent = '檢查失敗：' + e.message; }
+  }
+  async function huntModelInstall(btn) {
+    const d = HUNT.modelInfo, label = prompt('聲線名稱', HUNT.lastQuery || d.repo.split('/').pop());
+    if (!label) return;
+    btn.disabled = true; $('#huntMsg').textContent = '下載模型中…（約 300MB，請稍候）';
+    try {
+      // 沒附參考音檔：嘗試用同角色的遊戲資料集補一句（3–10 秒）；補不到也能安裝，之後再手動補
+      let ref = null;
+      if (!d.refAudio.length) {
+        try {
+          const cl = await huntApi('clips', { dataset: HUNT.refDataset || 'simon3000/starrail-voice', want: 8, character: HUNT.lastQuery, lang: $('#huntLang').value });
+          ref = cl.clips[0];
+        } catch (e) { /* 補不到就先不帶 */ }
+      }
+      const r = await huntApi('model-install', { repo: d.repo, label, lang: $('#huntLang').value, ref });
+      $('#huntMsg').textContent = `已安裝「${label}」。` + (r.needsRef ? '還沒有參考音檔：請到聲線清單填參考音檔與文字，或改用「語音資料集」模式取一句。' : '已附參考音檔，可直接試聽。');
+      showToast('模型已安裝', 'ok'); await loadVoice();
+    } catch (e) { $('#huntMsg').textContent = '安裝失敗：' + e.message; } finally { btn.disabled = false; }
+  }
+  async function huntSearch() {
+    const q = $('#huntQuery').value.trim();
+    if (q.length < 2) { $('#huntMsg').textContent = '請輸入角色名'; return; }
+    HUNT.lastQuery = q; $('#huntClips').innerHTML = ''; $('#huntResults').innerHTML = '';
+    if ($('#huntMode').value === 'model') { await huntSearchModels(q); return; }
+    $('#huntMsg').textContent = '搜尋中…';
+    try {
+      const d = await huntApi('search', { query: q });
+      $('#huntMsg').textContent = d.results.length ? `找到 ${d.results.length} 個語音資料集` : '沒找到語音資料集，換個寫法再試（例如英文名）。';
+      $('#huntResults').innerHTML = d.results.map((x, i) => `
+        <div class="hunt-item">
+          <div><b>${huntEsc(x.id)}</b> ${x.gated ? '<span class="chip off">需授權登入</span>' : ''}
+            <div class="meta">下載 ${x.downloads} · 授權：${huntEsc(x.license)} · <a href="${huntEsc(x.url)}" target="_blank" rel="noopener">開啟 ↗</a></div></div>
+          <button class="btn small" data-hunt-ds="${i}" ${x.gated ? 'disabled' : ''}>看樣句（約 20–60 秒）</button>
+        </div>`).join('');
+      HUNT.results = d.results;
+    } catch (e) { $('#huntMsg').textContent = '搜尋失敗：' + e.message; }
+  }
+  async function huntLoadClips(i) {
+    const ds = HUNT.results[i]; HUNT.dataset = ds;
+    $('#huntMsg').textContent = '讀取樣句…（' + ds.id + '）'; $('#huntClips').innerHTML = '';
+    try {
+      const d = await huntApi('clips', { dataset: ds.id, want: 8, character: ds.character || HUNT.lastQuery, lang: $('#huntLang').value });
+      HUNT.clipsData = d;
+      $('#huntMsg').textContent = `${ds.id}（${d.config}）：列出 ${d.clips.length} 句。先試聽，挑聲音乾淨、語氣平穩的一句。`;
+      $('#huntClips').innerHTML = d.clips.slice(0, 8).map((c, k) => `
+        <div class="hunt-clip" data-k="${k}">
+          <div class="txt">${huntEsc(c.text)}</div>
+          <div class="acts"><button class="btn small" data-hunt-play="${k}">▶ 試聽</button><button class="btn small primary" data-hunt-build="${k}">用這句建立聲線</button></div>
+        </div>`).join('');
+    } catch (e) { $('#huntMsg').textContent = '這個資料集不能用：' + e.message; }
+  }
+  $('#huntSearch').addEventListener('click', huntSearch);
+  $('#huntQuery').addEventListener('keydown', (e) => { if (e.key === 'Enter') huntSearch(); });
+  $('#huntResults').addEventListener('click', (e) => {
+    const d = e.target.dataset || {};
+    if (d.huntDs !== undefined) huntLoadClips(Number(d.huntDs));
+    else if (d.huntModel !== undefined) huntModelInspect(Number(d.huntModel));
+  });
+  $('#huntClips').addEventListener('click', (e) => { if (e.target.dataset && e.target.dataset.huntInstall) huntModelInstall(e.target); });
+  $('#huntClips').addEventListener('click', async (e) => {
+    const d = e.target.dataset || {};
+    if (d.huntPlay !== undefined) {
+      const row = e.target.closest('.hunt-clip'); const c = HUNT.clipsData.clips[Number(d.huntPlay)];
+      e.target.disabled = true; $('#huntMsg').textContent = '下載試聽檔…';
+      try {
+        const r = await huntApi('preview', { src: c.src });
+        let a = row.querySelector('audio'); if (!a) { a = document.createElement('audio'); a.controls = true; row.appendChild(a); }
+        a.src = 'data:' + r.mime + ';base64,' + r.audioBase64; a.play().catch(() => {}); $('#huntMsg').textContent = '';
+      } catch (err) { $('#huntMsg').textContent = '試聽失敗：' + err.message; } finally { e.target.disabled = false; }
+    } else if (d.huntBuild !== undefined) {
+      const c = HUNT.clipsData.clips[Number(d.huntBuild)];
+      const label = prompt('聲線名稱（例：' + (HUNT.lastQuery || '角色') + '）', HUNT.lastQuery || '');
+      if (!label) return;
+      e.target.disabled = true; $('#huntMsg').textContent = '下載並轉檔中…';
+      try {
+        const r = await huntApi('build', { dataset: HUNT.dataset.id, label, clip: c, lang: $('#huntLang').value, license: HUNT.dataset.license });
+        $('#huntMsg').textContent = `已建立聲線「${label}」（${r.seconds} 秒）。已加入清單，可在上面試聽或設成預設。`;
+        showToast('聲線已建立', 'ok'); await loadVoice();
+      } catch (err) { $('#huntMsg').textContent = '建立失敗：' + err.message + '（這句不合適，請換一句）'; } finally { e.target.disabled = false; }
+    }
+  });
+
+  showPage((() => { const hs = (location.hash || '').replace('#', ''); if (hs) return hs; try { return localStorage.getItem(PAGE_KEY) || 'overview'; } catch { return 'overview'; } })());
+  window.addEventListener('hashchange', () => { const hs = (location.hash || '').replace('#', ''); if (hs) showPage(hs); });
 })();
 </script>
 </body>

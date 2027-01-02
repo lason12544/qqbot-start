@@ -72,7 +72,8 @@ async def _get_plugin():
 
 _GAMES = {"原神", "崩铁", "崩鐵", "绝区零", "絕區零", "星铁", "星鐵", "星穹铁道", "星穹鐵道"}
 _GAMES |= {"蓝色星原", "藍色星原", "蓝色星原：旅谣", "藍色星原：旅謠", "蓝原", "藍原", "异环", "異環", "NTE", "nte", "Silver Palace", "silver palace", "SP", "sp"}
-_FOCUS_RE = re.compile(r"(技能|攻击|攻擊|大招|普攻|平a|平A|战技|戰技|爆发|爆發|终结技|終結技|天赋|天賦|命座|星魂|属性|屬性|效果|材料|掉落|获取|獲取|光锥|光錐|音擎|命途|遗器|遺器)")
+_GAMES |= {"鸣潮", "鳴潮", "ww", "Wuthering Waves", "WutheringWaves", "wuwa"}
+_FOCUS_RE = re.compile(r"(技能|攻击|攻擊|大招|普攻|平a|平A|战技|戰技|爆发|爆發|终结技|終結技|天赋|天賦|命座|星魂|属性|屬性|效果|材料|掉落|获取|獲取|光锥|光錐|音擎|命途|遗器|遺器|共鸣链|共鳴鏈|共鸣解放|共鳴解放|声骸|聲骸|配装|配裝|合鸣|合鳴)")
 
 
 def _clamp_limit(value, default: int) -> int:
@@ -118,6 +119,9 @@ mcp = FastMCP(
         "米遊社官方圖鑑、BWIKI 與 Nanoka 深淵資料；另外也接入了藍色星原（promilia.wiki）、"
         "異環（everness.info）與 Silver Palace（sp.everness.info）的資料庫；三個新站除角色外，"
         "也收錄武器／弧盤／裝備、道具、料理、成就、教學等分類，以及異環活動與星原公測活動。"
+        "另有鳴潮（Wuthering Waves）資料庫，來源為 Nanoka 的 ww.nanoka.cc（角色技能／共鳴鏈／推薦配裝／"
+        "突破材料、武器、聲骸、怪物、道具、合鳴套裝、成就）；game 可用「鳴潮」，query 可用"
+        "「角色 散華」「武器 ...」「聲骸 ...」等類別前綴，也可直接貼 https://ww.nanoka.cc/... 網址。"
         "可用「異環 活動」「藍色星原 武器」「Silver Palace 裝備 名稱」這種類別前綴，也可貼資料庫"
         "網址用 read_public_webpage 直接檢測。輸出為繁體中文，支援模糊／別名搜尋"
         "（例：水神、芙芙、芙寧哪、黃泉姐、大招）。當用戶要求分析角色技能、配隊或專武時，"
@@ -148,10 +152,12 @@ async def read_public_webpage(url: str, focus: str = "", limit: int = 6000) -> s
 
 @mcp.tool()
 async def hoyo_database(game: str = "", query: str = "", focus: str = "", limit: int = 3200) -> str:
-    """Look up 原神 / 崩鐵 / 絕區零 official 圖鑑, BWIKI and Nanoka data; also 藍色星原 / 異環 / Silver Palace databases.
+    """Look up 原神 / 崩鐵 / 絕區零 official 圖鑑, BWIKI and Nanoka data; also 鳴潮 (ww.nanoka.cc), 藍色星原 / 異環 / Silver Palace databases.
 
-    game: 原神, 崩鐵 (or 星鐵/星穹鐵道), 絕區零; 藍色星原:旅謠; 異環; Silver Palace.  query: a character/item/boss
-    name, or 深淵/深境螺旋/混沌回憶/式輿防衛戰 for abyss data; for the three new databases also accepts
+    game: 原神, 崩鐵 (or 星鐵/星穹鐵道), 絕區零, 鳴潮 (Wuthering Waves); 藍色星原:旅謠; 異環; Silver Palace.  query: a character/item/boss
+    name, or 深淵/深境螺旋/混沌回憶/式輿防衛戰 for abyss data; 鳴潮 database accepts category words and a name
+    (「角色 散華」「武器 ...」「聲骸 ...」「怪物 ...」「道具 ...」「合鳴 ...」「成就 ...」) as well as character/weapon/echo/monster/item/achievement details.
+    For the other new databases also accepts
     category words and a name, e.g. 「活動」「活動 王牌一代目」「弧盤 勿忘傘」「武器 見習獵人短刀」
     「裝備 君主即是國家」「道具 盎司」「成就 從最高點墜下」「教學」.  focus: optional
     field keyword such as 終結技, 元素爆發, or a floor like 12-1.  limit: max
@@ -184,7 +190,7 @@ def _register_qq_media_tools():
     mod = importlib.util.module_from_spec(spec)
     sys.modules["qq_media_server_for_maiweb"] = mod
     spec.loader.exec_module(mod)
-    for name in ("image_search", "pixiv_send"):
+    for name in ("image_search", "pixiv_send", "comfy_draw", "voice_say"):
         fn = getattr(mod, name)
         mcp.add_tool(fn, name=name, description=fn.__doc__ or "")
 
@@ -194,3 +200,4 @@ _register_qq_media_tools()
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
+

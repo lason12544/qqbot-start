@@ -134,11 +134,12 @@ const DEFAULTS = {
   bridgeProxyPort: 3201,
   snowlumaProxyPort: 3202,
   snowlumaDir: 'D:\\QQbot\\SnowLuma-v2.4.2-win-x64',
-  bridgeDir: 'D:\\QQbot\\QQbridge',
+  // 預設用控制台旁邊的 qq-bridge/（整合後的倉庫結構）；已有獨立安裝的人在 settings.json 填 bridgeDir 即可。
+  bridgeDir: path.join(ROOT, 'qq-bridge'),
   dshExe: 'D:\\QQbot\\DSHarness\\DeepSeek Harness.exe',
   dshProfileDir: path.join(os.homedir(), '.dsh', 'profiles', 'desktop'),
   autoStart: true,
-  expectedBotQQ: 0,
+  expectedBotQQ: 123456789,
 };
 
 const SETTINGS_FILE = path.join(ROOT, 'settings.json');
@@ -193,6 +194,8 @@ const MEDIA = {
   serverScript: path.join(ROOT, 'image-tools', 'server.py'),
   authScript: path.join(ROOT, 'image-tools', 'pixiv_auth.py'),
   searchScript: path.join(ROOT, 'image-tools', 'search_cli.py'),
+  comfyScript: path.join(ROOT, 'image-tools', 'comfy_cli.py'),
+  voiceScript: path.join(ROOT, 'image-tools', 'voice_cli.py'),
   policyFile: path.join(BRIDGE.dir, 'state', 'media-policy.json'),
   secretsFile: path.join(BRIDGE.dir, 'state', 'media-secrets.json'),
 };
@@ -459,6 +462,37 @@ function readDshDoc() {
   }
 }
 
+// DSH 實際可路由的模型目錄（經 bridge /api/dsh/catalog → DSH models.catalog）。
+// 包含插件註冊的 provider（例如 dsh-kiro），cordis.patch.yml 裡睇唔到嗰啲。
+let liveCatalog = { at: 0, providers: null };
+async function refreshLiveCatalog(force = false) {
+  if (!force && liveCatalog.providers && Date.now() - liveCatalog.at < 60000) return liveCatalog.providers;
+  try {
+    const d = await bridgeApi('/api/dsh/catalog', 'GET', undefined, 8000);
+    if (d?.ok && Array.isArray(d.providers)) liveCatalog = { at: Date.now(), providers: d.providers };
+    else journal('模型目錄刷新：bridge 回應無效 ' + JSON.stringify(d).slice(0, 120));
+  } catch (error) { journal('模型目錄刷新失敗：' + String(error?.message ?? error)); }
+  return liveCatalog.providers;
+}
+
+function mergeLiveProviders(result) {
+  const live = liveCatalog.providers;
+  if (!Array.isArray(live)) return result;
+  const byId = new Map(result.providers.map((p) => [p.id, p]));
+  for (const lp of live) {
+    const cur = byId.get(lp.id);
+    if (cur) {
+      // 以 DSH 實際可用嘅模型為準（yml 只列手動加嘅）
+      if (lp.models?.length) cur.models = lp.models;
+      if (lp.name) cur.name = lp.name;
+    } else {
+      result.providers.push({ id: lp.id, name: lp.name || lp.id, api: 'plugin', models: lp.models || [] });
+    }
+  }
+  result.catalogSource = 'dsh';
+  return result;
+}
+
 function readModelState() {
   const bridgeCfg = safeReadJson(BRIDGE.configFile, {}) || {};
   const bridgeSel = bridgeCfg.dsh || {};
@@ -506,7 +540,7 @@ function readModelState() {
       });
     }
   }
-  return result;
+  return mergeLiveProviders(result);
 }
 
 function yamlScalar(value) {
@@ -582,6 +616,7 @@ async function saveModelSelection(body) {
   if (!provider || !model) throw Object.assign(new Error('provider 與 model 都必填'), { statusCode: 400 });
   if (!['low', 'high', 'max'].includes(effort)) throw Object.assign(new Error('reasoningEffort 只能是 low / high / max'), { statusCode: 400 });
 
+  await refreshLiveCatalog();
   const catalog = readModelState();
   if (catalog.error) throw Object.assign(new Error(`讀不到 DSH 設定：${catalog.error}`), { statusCode: 500 });
   const p = catalog.providers.find((x) => x.id === provider);
@@ -609,6 +644,31 @@ async function saveModelSelection(body) {
       if (!def || def.config?.provider !== provider || def.config?.model !== model) {
         throw Object.assign(new Error('全域預設修改後驗證失敗，已取消（未寫入）'), { statusCode: 500 });
       }
+    }
+  }
+
+  // 0) 先試熱套用：bridge 在線且支援 POST /api/dsh/model 時，不重啟，已有會話下一條訊息就用新模型。
+  //    （config.json 由 bridge 自己寫；這裡只備份。）失敗或舊版 bridge 才走下面的重啟流程。
+  if (HEALTH.bridge.up || (await tcpProbe(BRIDGE.port))) {
+    try {
+      const hotBackup = backupFile(BRIDGE.configFile, 'qqbridge-config');
+      const hot = await bridgeApi('/api/dsh/model', 'POST', { provider, model, reasoningEffort: effort }, 8000);
+      if (hot?.ok && hot.hot) {
+        let globalUpdated = false;
+        if (nextGlobalText !== null) {
+          backupFile(DSH.patchFile, 'cordis.patch.yml');
+          atomicWriteText(DSH.patchFile, nextGlobalText);
+          globalUpdated = true;
+          dshDocCache.mtimeMs = -1;
+          dshDocCache.size = -1;
+        }
+        journal(`模型熱切換：${previous.provider}/${previous.model} → ${provider}/${model}（effort ${effort}），未重啟 bridge`);
+        const applied = { provider, model, reasoningEffort: effort };
+        lastModelApply = { at: Date.now(), provider, model, reasoningEffort: effort, applied, warning: null, syncGlobal: body.syncGlobal === true, globalUpdated, hot: true };
+        return { ok: true, message: `已熱套用 ${provider} / ${model}（effort ${effort}）；不需重啟，已有會話於下一條訊息生效`, provider, model, reasoningEffort: effort, restarted: false, hot: true, previous, applied, warning: null, bridgeBackup: hotBackup ? path.basename(hotBackup) : null, globalBackup: null, globalUpdated };
+      }
+    } catch (error) {
+      journal(`熱套用失敗，改用重啟流程：${error.message}`);
     }
   }
 
@@ -1213,9 +1273,7 @@ function getBotTestStatus() {
   let wake951 = null;
   try {
     const state = safeReadJson(path.join(BRIDGE.dir, 'state', 'social-v2.json'), {}) || {};
-    const cfg = safeReadJson(BRIDGE.configFile, {}) || {};
-    const watchGroup = String(settings.watchGroup || (cfg.allow?.groups || [])[0] || '');
-    const conv = watchGroup ? state.conversations && state.conversations['group:' + watchGroup] : null;
+    const conv = state.conversations && state.conversations['group:100000001'];
     const wc = conv && conv.wakeConfig;
     if (wc) {
       wake951 = {
@@ -1231,7 +1289,7 @@ function getBotTestStatus() {
 
 /** 問 SnowLuma 的 OneBot HTTP 目前實際登入／綁定邊個 QQ 號。 */
 async function getBoundBotQQ() {
-  const expected = Number(settings.expectedBotQQ) || 0;
+  const expected = Number(settings.expectedBotQQ) || 123456789;
   const cfg = safeReadJson(BRIDGE.configFile, {}) || {};
   const base = String((cfg.snowluma && cfg.snowluma.httpUrl) || 'http://127.0.0.1:3000').replace(/\/+$/, '');
   const token = String((cfg.snowluma && cfg.snowluma.accessToken) || '');
@@ -1472,6 +1530,21 @@ function allowedPrivateIds(bridgeCfg) {
   return [...new Set(ids.map((x) => String(x).trim()))].filter((id) => /^\d+$/.test(id) && id !== selfId);
 }
 
+// 搜尋額度旗標（state/search-exhausted.json）：讀取給控制台顯示；換新 key 時清掉該家旗標。
+function searchExhaustedFile() { return path.join(BRIDGE.dir, 'state', 'search-exhausted.json'); }
+function searchProviderStatusSafe() {
+  const ex = safeReadJson(searchExhaustedFile(), {}) || {};
+  const now = Date.now();
+  const row = (name) => ({ exhaustedUntil: Number(ex[name]?.until || 0) > now ? Number(ex[name].until) : 0, reason: String(ex[name]?.reason || '') });
+  return { tavily: row('tavily'), hasdata: row('hasdata') };
+}
+function clearSearchExhausted(name) {
+  try {
+    const ex = safeReadJson(searchExhaustedFile(), {}) || {};
+    if (ex[name]) { delete ex[name]; atomicWriteText(searchExhaustedFile(), JSON.stringify(ex, null, 2)); }
+  } catch {}
+}
+
 async function mediaPublicConfig() {
   const bridgeCfg = safeReadJson(BRIDGE.configFile, {}) || {};
   const policy = readMediaPolicy();
@@ -1497,6 +1570,11 @@ async function mediaPublicConfig() {
     r18Forward: policy.r18Forward !== false,
     hasSauce: !!String(secrets.sauceNaoApiKey || '').trim(),
     maskedSauce: maskSecret(secrets.sauceNaoApiKey || ''),
+    hasTavily: !!String(secrets.tavilyApiKey || '').trim(),
+    maskedTavily: maskSecret(secrets.tavilyApiKey || ''),
+    hasHasdata: !!String(secrets.hasdataApiKey || '').trim(),
+    maskedHasdata: maskSecret(secrets.hasdataApiKey || ''),
+    searchStatus: searchProviderStatusSafe(),
     hasVision: !!String(secrets.googleVisionApiKey || '').trim(),
     maskedVision: maskSecret(secrets.googleVisionApiKey || ''),
     pixiv: {
@@ -1565,6 +1643,10 @@ async function saveMediaSecrets(body) {
   let changed = false;
   if (typeof body.sauceNaoApiKey === 'string' && body.sauceNaoApiKey.trim()) { secrets.sauceNaoApiKey = body.sauceNaoApiKey.trim(); changed = true; }
   if (typeof body.googleVisionApiKey === 'string' && body.googleVisionApiKey.trim()) { secrets.googleVisionApiKey = body.googleVisionApiKey.trim(); changed = true; }
+  if (typeof body.tavilyApiKey === 'string' && body.tavilyApiKey.trim()) { secrets.tavilyApiKey = body.tavilyApiKey.trim(); changed = true; clearSearchExhausted('tavily'); }
+  if (typeof body.hasdataApiKey === 'string' && body.hasdataApiKey.trim()) { secrets.hasdataApiKey = body.hasdataApiKey.trim(); changed = true; clearSearchExhausted('hasdata'); }
+  if (body.clearTavily === true) { delete secrets.tavilyApiKey; changed = true; }
+  if (body.clearHasdata === true) { delete secrets.hasdataApiKey; changed = true; }
   if (body.clearSauce === true) { delete secrets.sauceNaoApiKey; changed = true; }
   if (body.clearVision === true) { delete secrets.googleVisionApiKey; changed = true; }
   if (changed) writeMediaSecrets(secrets);
@@ -1604,6 +1686,60 @@ async function runMediaImageSearch(body) {
     return { ok: true, success: parsed.ok !== false, text: String(parsed.text || parsed.error || ''), elapsedMs: Date.now() - started };
   } finally {
     if (tempFile) { try { fs.unlinkSync(tempFile); } catch {} }
+  }
+}
+
+async function runVoiceCli(args, timeout = 60000) {
+  const r = await execFileP(MEDIA.python, [MEDIA.voiceScript, ...args], { timeout });
+  const t = String(r.stdout || '').trim();
+  try { return JSON.parse(t.slice(t.lastIndexOf('\n') + 1)); } catch {}
+  return { ok: false, error: String(r.stderr || r.stdout || r.error || '沒有回應').slice(-400) };
+}
+
+async function runVoiceWithJson(cmd, obj, timeout) {
+  const f = path.join(os.tmpdir(), `qqbot-voice-req-${Date.now()}-${crypto.randomBytes(3).toString('hex')}.json`);
+  try {
+    fs.writeFileSync(f, JSON.stringify(obj), 'utf8');
+    return await runVoiceCli([cmd, f], timeout);
+  } finally { try { fs.unlinkSync(f); } catch {} }
+}
+
+async function runComfyCli(args, timeout = 60000) {
+  const r = await execFileP(MEDIA.python, [MEDIA.comfyScript, ...args], { timeout });
+  const t = String(r.stdout || '').trim();
+  try { return JSON.parse(t.slice(t.lastIndexOf('\n') + 1)); } catch {}
+  return { ok: false, error: String(r.stderr || r.stdout || r.error || '沒有回應').slice(-400) };
+}
+
+async function runComfyDraw(body) {
+  const prompt = String(body.prompt ?? '').trim();
+  if (prompt.length < 3) throw Object.assign(new Error('請輸入描述（prompt）'), { statusCode: 400 });
+  const files = [];
+  const refs = [];
+  const reqFile = path.join(os.tmpdir(), `qqbot-comfy-req-${Date.now()}-${crypto.randomBytes(3).toString('hex')}.json`);
+  try {
+    let list = Array.isArray(body.images) ? body.images : [];
+    for (const raw of list.slice(0, 4)) {
+      const m = /^data:[^;]+;base64,([\s\S]*)$/.exec(String(raw));
+      const buf = Buffer.from(m ? m[1] : String(raw), 'base64');
+      if (!buf.length) continue;
+      if (buf.length > 10 * 1024 * 1024) throw Object.assign(new Error('參考圖太大（最多 10MB）'), { statusCode: 400 });
+      const f = path.join(os.tmpdir(), `qqbot-comfy-ref-${Date.now()}-${crypto.randomBytes(3).toString('hex')}.img`);
+      fs.writeFileSync(f, buf);
+      files.push(f); refs.push(f);
+    }
+    const mode = ['auto', 'qwen_edit', 'sdxl', 'z_image'].includes(body.mode) ? body.mode : 'auto';
+    const rating = body.rating === 'r18' ? 'r18' : 'r17';
+    fs.writeFileSync(reqFile, JSON.stringify({
+      prompt, mode, rating, aspect: String(body.aspect || '3:4'), refs,
+      pixivId: String(body.pixivId || ''), pixivQuery: String(body.pixivQuery || ''),
+    }), 'utf8');
+    const d = await runComfyCli(['draw', reqFile], 400000);
+    if (!d.ok) return { ok: true, success: false, text: String(d.error || '生成失敗') };
+    const b64 = fs.readFileSync(d.image).toString('base64');
+    return { ok: true, success: true, imageBase64: b64, mimeType: 'image/jpeg', info: d.info };
+  } finally {
+    for (const f of [...files, reqFile]) { try { fs.unlinkSync(f); } catch {} }
   }
 }
 
@@ -1851,12 +1987,81 @@ function rewriteCsp(csp) {
   return parts.join('; ');
 }
 
-function createFrameProxy({ name, listenPort, targetPort }) {
+/* ------------------------------ SnowLuma WebUI 自動登入 ------------------------------ */
+// SnowLuma 只存密碼雜湊，而且 session token 只放在記憶體（重啟就失效），前端把 token 放在 localStorage。
+// 所以做法：管理員在控制台填一次密碼（存本機 snowluma-auth.json），代理在提供 HTML 時自動登入，
+// 並在頁面最前面注入 localStorage.snowluma_token，嵌入的 WebUI 就不會再要求輸入密碼。
+const SL_AUTH_FILE = path.join(ROOT, 'snowluma-auth.json');
+let slAuth = { token: '', expiresAt: 0, checkedAt: 0, lastError: '', failedUntil: 0 };
+
+function readSlPassword() {
+  const j = safeReadJson(SL_AUTH_FILE, {}) || {};
+  return String(j.password || '');
+}
+
+async function slTokenValid(token) {
+  try {
+    const r = await fetch(`http://127.0.0.1:${SNOWLUMA.webPort}/api/auth/state`, {
+      headers: { 'x-snowluma-token': token }, signal: AbortSignal.timeout(4000),
+    });
+    return r.ok;
+  } catch { return false; }
+}
+
+async function slLogin(force = false, passwordOverride = '') {
+  const pw = passwordOverride || readSlPassword();
+  if (!pw) { slAuth.lastError = '未設定密碼'; return ''; }
+  if (!force && Date.now() < slAuth.failedUntil) return '';
+  try {
+    const r = await fetch(`http://127.0.0.1:${SNOWLUMA.webPort}/api/login`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ password: pw }), signal: AbortSignal.timeout(8000),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.success && d.token) {
+      slAuth = { token: d.token, expiresAt: Date.now() + 23 * 3600 * 1000, checkedAt: Date.now(), lastError: '', failedUntil: 0 };
+      return d.token;
+    }
+    slAuth.lastError = d.needsTotp ? '帳號已開 2FA，無法自動登入' : (d.message || `HTTP ${r.status}`);
+    // SnowLuma 連錯 5 次會鎖 15 分鐘：密碼錯就停手 10 分鐘，避免自動重試把帳號鎖死。
+    slAuth.failedUntil = Date.now() + (r.status === 401 ? 10 * 60 * 1000 : 60 * 1000);
+    return '';
+  } catch (error) {
+    slAuth.lastError = '連不上 SnowLuma WebUI：' + String(error?.message ?? error);
+    slAuth.failedUntil = Date.now() + 15 * 1000;
+    return '';
+  }
+}
+
+async function getSlToken() {
+  if (!readSlPassword()) return '';
+  const now = Date.now();
+  if (slAuth.token && now < slAuth.expiresAt) {
+    if (now - slAuth.checkedAt < 20000) return slAuth.token;
+    if (await slTokenValid(slAuth.token)) { slAuth.checkedAt = now; return slAuth.token; }
+    slAuth.token = '';
+  }
+  return slLogin(false);
+}
+
+function slAuthStatus() {
+  return {
+    configured: Boolean(readSlPassword()),
+    loggedIn: Boolean(slAuth.token && Date.now() < slAuth.expiresAt),
+    lastError: slAuth.lastError || '',
+  };
+}
+
+function createFrameProxy({ name, listenPort, targetPort, injectToken = null }) {
   const targetHost = 'localhost';
   const targetOrigin = `http://${targetHost}:${targetPort}`;
   const proxyOrigin = `http://${targetHost}:${listenPort}`;
 
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
+    let injected = '';
+    if (injectToken && req.method === 'GET' && String(req.headers.accept || '').includes('text/html')) {
+      try { injected = await injectToken(); } catch { injected = ''; }
+    }
     const headers = { ...req.headers };
     headers.host = `${targetHost}:${targetPort}`;
     if (headers.origin) headers.origin = targetOrigin;
@@ -1897,6 +2102,22 @@ function createFrameProxy({ name, listenPort, targetPort }) {
         // hop-by-hop
         for (const h of ['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'upgrade', 'transfer-encoding']) {
           delete out[h];
+        }
+        if (injected && /text\/html/i.test(String(out['content-type'] || ''))) {
+          const chunks = [];
+          upRes.on('data', (c) => chunks.push(c));
+          upRes.on('end', () => {
+            let html = Buffer.concat(chunks).toString('utf8');
+            const tag = `<script>try{localStorage.setItem("snowluma_token",${JSON.stringify(injected)})}catch(e){}</script>`;
+            html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + tag) : tag + html;
+            const buf = Buffer.from(html, 'utf8');
+            out['content-length'] = String(buf.length);
+            out['cache-control'] = 'no-store';
+            res.writeHead(upRes.statusCode || 200, out);
+            res.end(buf);
+          });
+          upRes.on('error', () => { try { res.destroy(); } catch {} });
+          return;
         }
         res.writeHead(upRes.statusCode || 502, out);
         upRes.pipe(res);
@@ -2118,6 +2339,130 @@ async function handleDashboard(req, res) {
         sendJson(res, 200, await runMediaImageSearch(body));
         return;
       }
+      if (pathname === '/api/voice/config' && req.method === 'GET') {
+        sendJson(res, 200, await runVoiceCli(['config'], 20000));
+        return;
+      }
+      if (pathname === '/api/voice/config' && req.method === 'POST') {
+        const body = await readBody(req, 1024 * 1024);
+        sendJson(res, 200, await runVoiceWithJson('save', body, 20000));
+        return;
+      }
+      if (pathname.startsWith('/api/voice/hunt/') && req.method === 'POST') {
+        const body = await readBody(req, 256 * 1024);
+        const cmdMap = { search: 'hunt-search', clips: 'hunt-clips', preview: 'hunt-preview', build: 'hunt-build', 'model-search': 'model-search', 'model-inspect': 'model-inspect', 'model-install': 'model-install' };
+        const cmd = cmdMap[pathname.slice('/api/voice/hunt/'.length)];
+        if (!cmd) { sendJson(res, 404, { ok: false, error: 'unknown hunt command' }); return; }
+        // 大小與格式在 Python 端再驗證；這裡只負責轉送，並把 Python 的失敗原因原樣回給網頁。
+        const d = await runVoiceWithJson(cmd, body, (cmd === 'hunt-build' || cmd === 'model-install') ? 900000 : 150000);
+        sendJson(res, 200, d);
+        return;
+      }
+      if (pathname === '/api/voice/sovits' && req.method === 'GET') {
+        sendJson(res, 200, await runVoiceCli(['sovits-status'], 15000));
+        return;
+      }
+      if (pathname === '/api/voice/sovits/start' && req.method === 'POST') {
+        sendJson(res, 200, await runVoiceCli(['sovits-start'], 180000));
+        return;
+      }
+      if (pathname === '/api/voice/sovits/stop' && req.method === 'POST') {
+        sendJson(res, 200, await runVoiceCli(['sovits-stop'], 20000));
+        return;
+      }
+      if (pathname === '/api/voice/edge-voices' && req.method === 'GET') {
+        sendJson(res, 200, await runVoiceCli(['edge-voices'], 60000));
+        return;
+      }
+      if (pathname === '/api/voice/test' && req.method === 'POST') {
+        const body = await readBody(req, 1024 * 1024);
+        const d = await runVoiceWithJson('test', body, 150000);
+        if (!d.ok) { sendJson(res, 200, { ok: true, success: false, text: String(d.error || '失敗') }); return; }
+        const b64 = fs.readFileSync(d.file).toString('base64');
+        try { fs.unlinkSync(d.file); } catch {}
+        sendJson(res, 200, { ok: true, success: true, audioBase64: b64, ext: d.ext });
+        return;
+      }
+      if (pathname === '/api/qq/contacts' && req.method === 'GET') {
+        // 直接向 SnowLuma OneBot HTTP 取好友 / 群清單（用 bridge config 裡同一組位址與 token），再合併目前白名單。
+        const cfgObj = safeReadJson(BRIDGE.configFile, {}) || {};
+        const sl = cfgObj.snowluma || {};
+        const base = String(sl.httpUrl || 'http://127.0.0.1:3000').replace(/\/$/, '');
+        const hdr = { 'content-type': 'application/json' };
+        if (sl.accessToken) hdr.authorization = `Bearer ${sl.accessToken}`;
+        const call = async (action) => {
+          const r = await fetch(`${base}/${action}`, { method: 'POST', headers: hdr, body: '{}', signal: AbortSignal.timeout(20000) });
+          const d = await r.json();
+          if (!d || d.status === 'failed' || !Array.isArray(d.data)) throw new Error(`${action} 失敗：${d?.message || d?.wording || r.status}`);
+          return d.data;
+        };
+        try {
+          const [friends, groups] = await Promise.all([call('get_friend_list'), call('get_group_list')]);
+          let wl = { allow: { private: [], groups: [] }, ownerQQ: null };
+          try { wl = await bridgeApi('/api/whitelist'); } catch {}
+          sendJson(res, 200, {
+            ok: true,
+            friends: friends.map((f) => ({ id: String(f.user_id), name: String(f.remark || f.nickname || f.user_id), nick: String(f.nickname || '') }))
+              .sort((a, b) => a.name.localeCompare(b.name, 'zh')),
+            groups: groups.map((g) => ({ id: String(g.group_id), name: String(g.group_remark || g.group_name || g.group_id), members: Number(g.member_count) || 0 }))
+              .sort((a, b) => a.name.localeCompare(b.name, 'zh')),
+            allow: { private: (wl.allow?.private || []).map(String), groups: (wl.allow?.groups || []).map(String) },
+            ownerQQ: wl.ownerQQ == null ? null : String(wl.ownerQQ),
+          });
+        } catch (error) {
+          sendJson(res, 200, { ok: false, error: String(error?.message ?? error) });
+        }
+        return;
+      }
+      if (pathname === '/api/qq/whitelist' && req.method === 'POST') {
+        const body = await readBody(req, 256 * 1024);
+        const pick = (a) => (Array.isArray(a) ? a.map((x) => String(x).replace(/\D/g, '')).filter(Boolean) : []);
+        const payload = { allow: { private: pick(body.private), groups: pick(body.groups) } };
+        const out = await bridgeApi('/api/whitelist', 'POST', payload, 10000);
+        sendJson(res, 200, { ok: true, allow: out.allow });
+        return;
+      }
+      if (pathname === '/api/snowluma/auth' && req.method === 'GET') {
+        sendJson(res, 200, { ok: true, ...slAuthStatus() });
+        return;
+      }
+      if (pathname === '/api/snowluma/auth' && req.method === 'POST') {
+        const body = await readBody(req, 16 * 1024);
+        if (body.clear === true) {
+          try { fs.unlinkSync(SL_AUTH_FILE); } catch {}
+          slAuth = { token: '', expiresAt: 0, checkedAt: 0, lastError: '', failedUntil: 0 };
+          sendJson(res, 200, { ok: true, ...slAuthStatus() });
+          return;
+        }
+        const pw = String(body.password ?? '');
+        if (!pw) throw Object.assign(new Error('請輸入 SnowLuma WebUI 密碼'), { statusCode: 400 });
+        const token = await slLogin(true, pw);
+        if (!token) { sendJson(res, 200, { ok: false, error: '登入失敗：' + (slAuth.lastError || '未知') }); return; }
+        atomicWriteText(SL_AUTH_FILE, JSON.stringify({ password: pw, savedAt: new Date().toISOString() }, null, 2));
+        sendJson(res, 200, { ok: true, ...slAuthStatus() });
+        return;
+      }
+      if (pathname === '/api/comfy/status' && req.method === 'GET') {
+        sendJson(res, 200, await runComfyCli(['status'], 20000));
+        return;
+      }
+      if (pathname === '/api/comfy/start' && req.method === 'POST') {
+        sendJson(res, 200, await runComfyCli(['start'], 150000));
+        return;
+      }
+      if (pathname === '/api/comfy/jobs' && req.method === 'GET') {
+        sendJson(res, 200, await runComfyCli(['jobs'], 15000));
+        return;
+      }
+      if (pathname === '/api/comfy/stop' && req.method === 'POST') {
+        sendJson(res, 200, await runComfyCli(['stop'], 30000));
+        return;
+      }
+      if (pathname === '/api/comfy/generate' && req.method === 'POST') {
+        const body = await readBody(req, 48 * 1024 * 1024);
+        sendJson(res, 200, await runComfyDraw(body));
+        return;
+      }
       if (pathname === '/api/pixiv/login/start' && req.method === 'POST') {
         sendJson(res, 200, await pixivAuthCommand('start'));
         return;
@@ -2154,7 +2499,32 @@ async function handleDashboard(req, res) {
         return;
       }
       if (pathname === '/api/model' && req.method === 'GET') {
+        await refreshLiveCatalog(u.searchParams.get('refresh') === '1');
         sendJson(res, 200, { ok: true, model: readModelState(), lastApply: lastModelApply });
+        return;
+      }
+      if (pathname === '/api/model/fallbacks' && req.method === 'GET') {
+        try {
+          const d = await bridgeApi('/api/dsh/model', 'GET', undefined, 6000);
+          sendJson(res, 200, { ok: true, fallbacks: d.fallbacks || [], retryPrimaryMinutes: d.retryPrimaryMinutes || 10, failover: d.failover || null, primary: { provider: d.provider, model: d.model } });
+        } catch (error) {
+          sendJson(res, 200, { ok: false, error: String(error?.message ?? error) });
+        }
+        return;
+      }
+      if (pathname === '/api/model/fallbacks' && req.method === 'POST') {
+        const body = await readBody(req, 64 * 1024);
+        await refreshLiveCatalog();
+        const cat = readModelState();
+        const fb = [];
+        for (const f of Array.isArray(body.fallbacks) ? body.fallbacks : []) {
+          const prov = cat.providers.find((x) => x.id === f?.provider);
+          if (!prov) throw Object.assign(new Error(`未知的 provider：${f?.provider}`), { statusCode: 400 });
+          if (!prov.models.some((m) => m.id === f?.model)) throw Object.assign(new Error(`provider ${f.provider} 沒有 model「${f.model}」`), { statusCode: 400 });
+          fb.push({ provider: f.provider, model: f.model });
+        }
+        const out = await bridgeApi('/api/dsh/fallbacks', 'POST', { fallbacks: fb, retryPrimaryMinutes: body.retryPrimaryMinutes }, 10000);
+        sendJson(res, 200, { ok: true, ...out });
         return;
       }
       if (pathname === '/api/model' && req.method === 'POST') {
@@ -2249,7 +2619,7 @@ async function main() {
 
   try {
     proxyServers.push(createFrameProxy({ name: 'qq-bridge 控制台', listenPort: BRIDGE_PROXY_PORT, targetPort: BRIDGE.port }));
-    proxyServers.push(createFrameProxy({ name: 'SnowLuma WebUI', listenPort: SNOWLUMA_PROXY_PORT, targetPort: SNOWLUMA.webPort }));
+    proxyServers.push(createFrameProxy({ name: 'SnowLuma WebUI', listenPort: SNOWLUMA_PROXY_PORT, targetPort: SNOWLUMA.webPort, injectToken: getSlToken }));
   } catch (error) {
     journal('代理啟動失敗：', error);
   }
@@ -2265,6 +2635,13 @@ async function main() {
 
   // 若 DSH 已經在跑，之後視為「可被守護」？不主動改状态，只顯示 running。
   tickTimer = setInterval(() => { void tick(); }, 2500);
+  // DSH 模型目錄（含 Kiro 等插件 provider）要保持新鮮：/api/status 同步讀快取，沒人刷新就會退回只剩 yml 裡的 provider。
+  // 取不到時（例如 bridge 剛重啟）保留上一份有效目錄，不會把 Kiro 清掉。
+  void refreshLiveCatalog(true);
+  // 啟動初期 bridge 可能還沒起來：前 2 分鐘每 5 秒試一次，之後每 30 秒刷新。
+  const catBoot = setInterval(() => { void refreshLiveCatalog(true); }, 5000);
+  setTimeout(() => clearInterval(catBoot), 120000).unref?.();
+  setInterval(() => { void refreshLiveCatalog(true); }, 30000).unref?.();
   void tick();
   journal('QQBot 控制台就緒：' + DASHBOARD_BASE + '/');
 }

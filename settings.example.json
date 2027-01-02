@@ -3,10 +3,8 @@
   "bridgeProxyPort": 3201,
   "snowlumaProxyPort": 3202,
   "snowlumaDir": "D:\\QQbot\\SnowLuma-v2.4.2-win-x64",
-  "bridgeDir": "D:\\QQbot\\QQbridge",
   "dshExe": "D:\\QQbot\\DSHarness\\DeepSeek Harness.exe",
   "dshProfileDir": "C:\\Users\\YOUR_NAME\\.dsh\\profiles\\desktop",
   "autoStart": true,
-  "expectedBotQQ": 123456789,
-  "watchGroup": ""
+  "expectedBotQQ": 123456789
 }
