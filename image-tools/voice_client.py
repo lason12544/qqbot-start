@@ -61,7 +61,23 @@ def load_config() -> dict:
     return out
 
 
+def _backup_config():
+    """聲線設定每次被覆寫前先備份：誤刪（包括程式誤刪）都能找回。"""
+    try:
+        if not CONFIG_FILE.exists():
+            return
+        bdir = common.QQBOTSTART / "backups" / "voice-config"
+        bdir.mkdir(parents=True, exist_ok=True)
+        (bdir / time.strftime("voice-config-%Y%m%d-%H%M%S.json")).write_bytes(CONFIG_FILE.read_bytes())
+        olds = sorted(bdir.glob("voice-config-*.json"))
+        for f in olds[:-20]:
+            f.unlink(missing_ok=True)
+    except Exception:
+        pass
+
+
 def save_config(cfg: dict):
+    _backup_config()
     clean = {
         "enabled": bool(cfg.get("enabled", True)),
         "defaultVoice": str(cfg.get("defaultVoice") or ""),

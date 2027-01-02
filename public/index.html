@@ -774,6 +774,10 @@ input[type="password"]:focus,input[type="number"]:focus{outline:none;border-colo
       <select id="huntLang" title="只列這個語言的台詞"><option value="zh">中文</option><option value="ja">日文</option><option value="en">英文</option><option value="ko">韓文</option></select>
       <button class="btn" id="huntSearch">搜尋</button>
     </div>
+    <div class="vc-test" style="grid-template-columns:auto minmax(0,1fr)">
+      <label class="small muted" for="huntLabel">建立時的聲線名稱</label>
+      <input type="text" id="huntLabel" placeholder="留空就用搜尋的角色名" autocomplete="off">
+    </div>
     <div id="huntMsg" class="small muted"></div>
     <div id="huntResults" class="vc-list"></div>
     <div id="huntClips" class="vc-list"></div>
@@ -2133,6 +2137,7 @@ input[type="password"]:focus,input[type="number"]:focus{outline:none;border-colo
   loadPlugins();
   /* ---------------- 語音聲線 ---------------- */
   let voiceCfg = null, edgeVoices = [];
+  const VOICE_DELETED = new Set(); // 本頁刪掉、還沒儲存的聲線
   const escH = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function voiceOptions(sel, withBlank) {
     return (withBlank ? '<option value="">（預設）</option>' : '') + voiceCfg.voices.map((v) => `<option value="${escH(v.id)}"${v.id === sel ? ' selected' : ''}>${escH(v.label)}</option>`).join('');
@@ -2157,6 +2162,7 @@ input[type="password"]:focus,input[type="number"]:focus{outline:none;border-colo
         <div class="vc-item-head">
           <span class="chip ${sov ? 'warn' : 'ok'}">${sov ? 'GPT-SoVITS 克隆' : 'Edge-TTS'}</span>
           ${isDef ? '<span class="chip plain">預設</span>' : ''}
+          ${sov && !v.refAudio ? '<span class="chip off">缺參考音檔：合成會退回 Edge</span>' : ''}${v.model ? '<span class="chip plain">成品模型</span>' : ''}
           <span class="spacer"></span>
           <button class="btn small ghost" data-del="${i}">刪除</button>
         </div>
@@ -2205,7 +2211,7 @@ input[type="password"]:focus,input[type="number"]:focus{outline:none;border-colo
   }
   $('#voiceList').addEventListener('click', (e) => {
     const i = e.target.dataset?.del; if (i === undefined) return;
-    collectVoice(); voiceCfg.voices.splice(Number(i), 1);
+    collectVoice(); VOICE_DELETED.add(voiceCfg.voices[Number(i)].id); voiceCfg.voices.splice(Number(i), 1);
     if (!voiceCfg.voices.find((v) => v.id === voiceCfg.defaultVoice)) voiceCfg.defaultVoice = voiceCfg.voices[0]?.id || '';
     renderVoice();
   });
@@ -2226,6 +2232,11 @@ input[type="password"]:focus,input[type="number"]:focus{outline:none;border-colo
   });
   $('#voiceSave').addEventListener('click', async () => {
     collectVoice();
+    try {
+      const server = (await (await fetch('/api/voice/config')).json()).config;
+      const mine = new Set(voiceCfg.voices.map((v) => v.id));
+      for (const v of server.voices || []) if (!mine.has(v.id) && !VOICE_DELETED.has(v.id)) voiceCfg.voices.push(v);
+    } catch (e) {}
     const d = await mediaApi('/api/voice/config', voiceCfg);
     if (d.ok) { voiceCfg = d.config; renderVoice(); $('#voiceMsg').textContent = '已儲存'; } else $('#voiceMsg').textContent = '儲存失敗：' + (d.error || '');
   });
@@ -2508,15 +2519,14 @@ input[type="password"]:focus,input[type="number"]:focus{outline:none;border-colo
     } catch (e) { $('#huntMsg').textContent = '檢查失敗：' + e.message; }
   }
   async function huntModelInstall(btn) {
-    const d = HUNT.modelInfo, label = prompt('聲線名稱', HUNT.lastQuery || d.repo.split('/').pop());
-    if (!label) return;
+    const d = HUNT.modelInfo, label = ($('#huntLabel').value.trim() || HUNT.lastQuery || d.repo.split('/').pop());
     btn.disabled = true; $('#huntMsg').textContent = '下載模型中…（約 300MB，請稍候）';
     try {
       // 沒附參考音檔：嘗試用同角色的遊戲資料集補一句（3–10 秒）；補不到也能安裝，之後再手動補
       let ref = null;
       if (!d.refAudio.length) {
         try {
-          const cl = await huntApi('clips', { dataset: HUNT.refDataset || 'simon3000/starrail-voice', want: 8, character: HUNT.lastQuery, lang: $('#huntLang').value });
+          const cl = await huntApi('clips', { dataset: HUNT.refDataset || 'simon3000/starrail-voice', want: 8, character: HUNT.lastQuery, lang: $('#huntLang').value, _unused: 0, lang: $('#huntLang').value });
           ref = cl.clips[0];
         } catch (e) { /* 補不到就先不帶 */ }
       }
@@ -2577,8 +2587,7 @@ input[type="password"]:focus,input[type="number"]:focus{outline:none;border-colo
       } catch (err) { $('#huntMsg').textContent = '試聽失敗：' + err.message; } finally { e.target.disabled = false; }
     } else if (d.huntBuild !== undefined) {
       const c = HUNT.clipsData.clips[Number(d.huntBuild)];
-      const label = prompt('聲線名稱（例：' + (HUNT.lastQuery || '角色') + '）', HUNT.lastQuery || '');
-      if (!label) return;
+      const label = $('#huntLabel').value.trim() || HUNT.lastQuery || '新聲線';
       e.target.disabled = true; $('#huntMsg').textContent = '下載並轉檔中…';
       try {
         const r = await huntApi('build', { dataset: HUNT.dataset.id, label, clip: c, lang: $('#huntLang').value, license: HUNT.dataset.license });
